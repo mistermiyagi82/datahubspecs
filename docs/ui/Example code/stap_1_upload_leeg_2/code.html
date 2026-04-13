@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html class="light" lang="nl"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DataPraat - Stap 1: Bestand uploaden</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-header {
+            background: rgba(251, 248, 255, 0.8);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary": "#00288e",
+                      "on-secondary-container": "#00714d",
+                      "on-secondary-fixed": "#002113",
+                      "on-tertiary-fixed": "#2a1700",
+                      "surface-container-lowest": "#ffffff",
+                      "on-secondary": "#ffffff",
+                      "surface-variant": "#e3e1eb",
+                      "outline": "#757684",
+                      "surface-container-high": "#e8e7f1",
+                      "surface-container-highest": "#e3e1eb",
+                      "tertiary-container": "#6b4200",
+                      "surface-bright": "#fbf8ff",
+                      "on-primary": "#ffffff",
+                      "surface-container": "#eeedf7",
+                      "secondary-fixed-dim": "#4edea3",
+                      "on-tertiary": "#ffffff",
+                      "on-surface-variant": "#444653",
+                      "surface-container-low": "#f4f2fc",
+                      "surface": "#fbf8ff",
+                      "on-tertiary-container": "#ffa929",
+                      "on-primary-fixed-variant": "#173bab",
+                      "primary-fixed-dim": "#b8c4ff",
+                      "background": "#fbf8ff",
+                      "secondary-fixed": "#6ffbbe",
+                      "error-container": "#ffdad6",
+                      "surface-dim": "#dad9e3",
+                      "surface-tint": "#3755c3",
+                      "tertiary-fixed": "#ffddb8",
+                      "primary-container": "#1e40af",
+                      "on-background": "#1a1b22",
+                      "secondary": "#006c49",
+                      "on-tertiary-fixed-variant": "#653e00",
+                      "inverse-on-surface": "#f1f0fa",
+                      "inverse-primary": "#b8c4ff",
+                      "on-primary-container": "#a8b8ff",
+                      "primary-fixed": "#dde1ff",
+                      "outline-variant": "#c4c5d5",
+                      "inverse-surface": "#2f3037",
+                      "on-surface": "#1a1b22",
+                      "tertiary": "#4c2e00",
+                      "error": "#ba1a1a",
+                      "on-error-container": "#93000a",
+                      "secondary-container": "#6cf8bb",
+                      "tertiary-fixed-dim": "#ffb95f",
+                      "on-primary-fixed": "#001453",
+                      "on-error": "#ffffff",
+                      "on-secondary-fixed-variant": "#005236"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "fontFamily": {
+                      "headline": ["Inter"],
+                      "body": ["Inter"],
+                      "label": ["Inter"]
+              }
+            },
+          }
+        }
+      </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen pb-32">
+<!-- TopAppBar Mapping -->
+<nav class="fixed top-0 w-full z-50 glass-header flex justify-between items-center px-6 py-4 w-full max-w-full">
+<div class="flex items-center gap-6">
+<div class="text-[#00288e] dark:text-[#ffffff] font-black tracking-tighter text-xl cursor-default">
+                DataPraat
+            </div>
+<div class="hidden md:flex items-center gap-2 text-on-surface-variant font-inter text-sm">
+<span class="text-on-surface-variant/60">Validatie</span>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<span class="font-semibold text-primary">Stap 1 van 5: Bestandscontrole</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-[#444653] hover:bg-[#f4f2fc]/50 p-2 rounded-full transition-colors">notifications</button>
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-container-high ring-2 ring-surface">
+<img class="w-full h-full object-cover" data-alt="Professional headshot of a mature male auditor wearing a crisp white shirt in a modern bright office environment" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnJQiu1oJXarQhpo3AJ80ypU0x7WUZ3IP96Hlg8XyvAHq2J7mLeRmO6EhMJNQRdDSl1DVAwEwMvTTUNoL133eSs0yLYfn1yOCOgJL6UCF0KqQurJOzySlSK5Cd-zGqorRWIMhGW0AkFARRGXPIfiHufcJQ2RI39FhVkcdhPORuWFntxlOKVT14tZqPC6YkgvNI6QIcUhQL49JzFWfnIXuAmIVFMx4po9-cY6WHTie01TpExSW0FONKEPlehPi-TrbEh2bAlcx-Z5af"/>
+</div>
+</div>
+</nav>
+<main class="pt-24 px-6 max-w-6xl mx-auto">
+<!-- Editorial Header Section -->
+<header class="mb-12">
+<h1 class="text-4xl md:text-5xl font-black tracking-tight text-on-surface mb-2">Bestandscontrole</h1>
+<p class="text-on-surface-variant max-w-2xl text-lg">De Civic Curator valideert de integriteit van uw data. Upload uw bronbestand om de structurele analyse te starten.</p>
+</header>
+<!-- Main Layout: Bento/Asymmetric Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Upload Zone: Column 1-7 -->
+<div class="lg:col-span-7 space-y-6">
+<div class="group relative bg-surface-container-lowest p-12 md:p-20 rounded-full border-2 border-dashed border-outline-variant hover:border-primary transition-all duration-300 flex flex-col items-center justify-center text-center">
+<div class="w-20 h-20 bg-primary-container/10 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-4xl text-primary" data-icon="cloud_upload">cloud_upload</span>
+</div>
+<h2 class="text-2xl font-bold tracking-tight text-on-surface mb-2">Sleep een bestand hierheen</h2>
+<p class="text-on-surface-variant font-medium">of <span class="text-primary underline cursor-pointer">klik om te bladeren</span></p>
+<p class="mt-4 text-sm text-outline tracking-wide">CSV, XLSX, max 200 MB</p>
+<input class="absolute inset-0 opacity-0 cursor-pointer" type="file"/>
+</div>
+<!-- Format Support Card -->
+<div class="bg-surface-container-low p-6 rounded-xl flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="flex -space-x-2">
+<div class="w-8 h-8 rounded bg-surface-container-highest flex items-center justify-center text-[10px] font-bold text-on-surface-variant border border-surface">CSV</div>
+<div class="w-8 h-8 rounded bg-surface-container-highest flex items-center justify-center text-[10px] font-bold text-on-surface-variant border border-surface">XLSX</div>
+</div>
+<span class="text-xs font-bold uppercase tracking-widest text-outline">Ondersteunde formaten</span>
+</div>
+<span class="material-symbols-outlined text-outline text-sm" data-icon="info">info</span>
+</div>
+</div>
+<!-- Side Card: Structurele Controle: Column 8-12 -->
+<aside class="lg:col-span-5">
+<div class="bg-surface-container-low rounded-xl p-8 space-y-8">
+<div>
+<h3 class="text-xl font-bold tracking-tight mb-2">Structurele controle</h3>
+<p class="text-sm text-on-surface-variant">Wij scannen de technische basis van uw aanlevering.</p>
+</div>
+<ul class="space-y-4">
+<!-- Checklist Items -->
+<li class="flex items-center justify-between group">
+<div class="flex items-center gap-4">
+<div class="w-6 h-6 rounded-full bg-outline-variant/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-outline" data-icon="pending">pending</span>
+</div>
+<span class="text-sm font-medium text-on-surface">Bestand openen</span>
+</div>
+<span class="material-symbols-outlined text-outline/40 text-lg cursor-help" title="Kan het bestand door het systeem worden uitgelezen?">help</span>
+</li>
+<li class="flex items-center justify-between group">
+<div class="flex items-center gap-4">
+<div class="w-6 h-6 rounded-full bg-outline-variant/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-outline" data-icon="pending">pending</span>
+</div>
+<span class="text-sm font-medium text-on-surface">Tekencodering</span>
+</div>
+<span class="material-symbols-outlined text-outline/40 text-lg cursor-help" title="Wordt de tekenset (bv. UTF-8) herkend?">help</span>
+</li>
+<li class="flex items-center justify-between group">
+<div class="flex items-center gap-4">
+<div class="w-6 h-6 rounded-full bg-outline-variant/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-outline" data-icon="pending">pending</span>
+</div>
+<span class="text-sm font-medium text-on-surface">Scheidingsteken</span>
+</div>
+<span class="material-symbols-outlined text-outline/40 text-lg cursor-help" title="Zijn de kolommen gescheiden door komma's of puntkomma's?">help</span>
+</li>
+<li class="flex items-center justify-between group">
+<div class="flex items-center gap-4">
+<div class="w-6 h-6 rounded-full bg-outline-variant/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-outline" data-icon="pending">pending</span>
+</div>
+<span class="text-sm font-medium text-on-surface">Kolomaantal</span>
+</div>
+<span class="material-symbols-outlined text-outline/40 text-lg cursor-help" title="Bevat elke rij hetzelfde aantal kolommen?">help</span>
+</li>
+<li class="flex items-center justify-between group">
+<div class="flex items-center gap-4">
+<div class="w-6 h-6 rounded-full bg-outline-variant/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-outline" data-icon="pending">pending</span>
+</div>
+<span class="text-sm font-medium text-on-surface">Kopregel</span>
+</div>
+<span class="material-symbols-outlined text-outline/40 text-lg cursor-help" title="Is er een valide kopregel aanwezig?">help</span>
+</li>
+<li class="flex items-center justify-between group">
+<div class="flex items-center gap-4">
+<div class="w-6 h-6 rounded-full bg-outline-variant/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-outline" data-icon="pending">pending</span>
+</div>
+<span class="text-sm font-medium text-on-surface">Bestandsgrootte</span>
+</div>
+<span class="material-symbols-outlined text-outline/40 text-lg cursor-help" title="Valt de grootte binnen de limieten?">help</span>
+</li>
+</ul>
+</div>
+</aside>
+</div>
+</main>
+<!-- Fixed Bottom Actions Area -->
+<div class="fixed bottom-0 left-0 w-full bg-surface-container-lowest/80 backdrop-blur-xl px-6 py-6 border-t border-outline-variant/15 flex flex-col items-center justify-center gap-2">
+<button class="bg-primary/20 text-on-surface-variant/40 px-8 py-4 rounded-xl font-bold flex items-center gap-3 cursor-not-allowed transition-all" disabled="">
+            Doorgaan naar veldcontrole
+            <span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>
+</button>
+<span class="text-xs uppercase tracking-widest font-bold text-outline">Eerst alle structurele checks groen</span>
+</div>
+<!-- BottomNavBar Mapping (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 py-3 pb-safe bg-[#ffffff] dark:bg-[#1a1b22] z-50 shadow-[0_-4px_24px_rgba(26,27,34,0.04)]">
+<a class="flex flex-col items-center justify-center text-[#444653] px-6 py-2" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="font-inter text-[11px] font-medium tracking-wide uppercase mt-1">Status</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#444653] px-6 py-2" href="#">
+<span class="material-symbols-outlined" data-icon="chat_bubble">chat_bubble</span>
+<span class="font-inter text-[11px] font-medium tracking-wide uppercase mt-1">Berichten</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-[#f4f2fc] text-[#00288e] rounded-xl px-6 py-2" href="#">
+<span class="material-symbols-outlined" data-icon="folder_open">folder_open</span>
+<span class="font-inter text-[11px] font-medium tracking-wide uppercase mt-1">Bestanden</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#444653] px-6 py-2" href="#">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+<span class="font-inter text-[11px] font-medium tracking-wide uppercase mt-1">Account</span>
+</a>
+</nav>
+</body></html>

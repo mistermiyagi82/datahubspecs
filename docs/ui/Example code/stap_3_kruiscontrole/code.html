@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+
+<html class="light" lang="nl"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#006c49",
+                        "on-secondary-fixed": "#002113",
+                        "inverse-surface": "#2f3037",
+                        "secondary-fixed": "#6ffbbe",
+                        "inverse-primary": "#b8c4ff",
+                        "on-error-container": "#93000a",
+                        "outline-variant": "#c4c5d5",
+                        "primary": "#00288e",
+                        "on-tertiary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "on-background": "#1a1b22",
+                        "error-container": "#ffdad6",
+                        "background": "#fbf8ff",
+                        "on-tertiary-container": "#ffa929",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "on-surface": "#1a1b22",
+                        "on-secondary": "#ffffff",
+                        "on-primary-container": "#a8b8ff",
+                        "tertiary-fixed": "#ffddb8",
+                        "secondary-fixed-dim": "#4edea3",
+                        "surface-container-highest": "#e3e1eb",
+                        "surface-container-lowest": "#ffffff",
+                        "outline": "#757684",
+                        "surface-bright": "#fbf8ff",
+                        "on-primary-fixed": "#001453",
+                        "tertiary": "#4c2e00",
+                        "surface-tint": "#3755c3",
+                        "error": "#ba1a1a",
+                        "on-secondary-container": "#00714d",
+                        "on-error": "#ffffff",
+                        "primary-container": "#1e40af",
+                        "on-surface-variant": "#444653",
+                        "surface-container": "#eeedf7",
+                        "on-secondary-fixed-variant": "#005236",
+                        "surface-container-low": "#f4f2fc",
+                        "inverse-on-surface": "#f1f0fa",
+                        "tertiary-container": "#6b4200",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "tertiary-fixed-dim": "#ffb95f",
+                        "on-tertiary-fixed": "#2a1700",
+                        "surface-variant": "#e3e1eb",
+                        "surface-container-high": "#e8e7f1",
+                        "surface": "#fbf8ff",
+                        "on-primary-fixed-variant": "#173bab",
+                        "surface-dim": "#dad9e3",
+                        "primary-fixed": "#dde1ff",
+                        "secondary-container": "#6cf8bb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        body { font-family: 'Inter', sans-serif; background-color: #fbf8ff; }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- TopNavBar (Shared Component JSON Mapping) -->
+<header class="glass-header docked full-width top-0 z-50 sticky">
+<div class="flex justify-between items-center w-full px-8 py-4 max-w-[1920px] mx-auto">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-black tracking-tighter text-blue-800 dark:text-blue-300">DataPraat</span>
+<nav class="hidden md:flex gap-6">
+<a class="text-blue-700 dark:text-blue-400 border-b-2 border-blue-700 dark:border-blue-400 pb-1 text-[11px] font-semibold uppercase tracking-wider" href="#">Validation</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 transition-colors duration-200 text-[11px] font-semibold uppercase tracking-wider" href="#">Audits</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 transition-colors duration-200 text-[11px] font-semibold uppercase tracking-wider" href="#">Archive</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 transition-colors duration-200 text-[11px] font-semibold uppercase tracking-wider" href="#">Settings</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer">help</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="professional portrait of a municipal data auditor with a friendly expression" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_j49DG5bwV7gQVb7oM8OESLo2V6zoyreA_SFrOs_DkqUPr3c7qJotqJ9EEhGOfKAb_pPJz2DitYZ6FseNNu6c3nx9zH26RWGcmR2Uh0BzU5Oriysn-AWD5uZ5fqP9olVdclAnmAiDJb4GCF7hcEIfq2K_EfQ-GcgkQs8asT3kkOqDfGbcVCQns9Tx93V2tpLcWWKBVbEkq-rhKm9Tz0ohLIpm7IgMg0K1jNCwv2a2oVLxODkWHK4xjBsROThBw02jBNY5o63zNj38"/>
+</div>
+</div>
+</div>
+<div class="bg-slate-100 dark:bg-slate-800 h-[1px] w-full"></div>
+</header>
+<main class="max-w-[1920px] mx-auto px-8 py-6">
+<!-- Breadcrumb & Title -->
+<div class="mb-8">
+<nav class="flex text-sm text-on-surface-variant mb-2 items-center gap-2">
+<span class="font-medium">Validatie</span>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<span class="text-primary font-bold">Stap 3 van 5: Kruiscontrole</span>
+</nav>
+<h1 class="text-4xl font-extrabold tracking-tight text-on-surface">Kruis-veld Validatie</h1>
+</div>
+<!-- File Info Strip -->
+<div class="bg-surface-container-low rounded-xl p-4 mb-10 flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-lg bg-primary-container/20 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">description</span>
+</div>
+<div>
+<h3 class="font-bold text-on-surface text-lg">jeugdzorg_2024_q4.csv</h3>
+<p class="text-sm text-on-surface-variant tracking-wide">12.482 RIJEN • DATASET Q4 2024 • GEMEENTE AMSTERDAM</p>
+</div>
+</div>
+<div class="flex gap-2">
+<div class="px-3 py-1 bg-surface-container-highest rounded-full text-xs font-bold uppercase tracking-wider text-on-surface-variant">Schema OK</div>
+<div class="px-3 py-1 bg-secondary-container rounded-full text-xs font-bold uppercase tracking-wider text-on-secondary-container">Velden Validatie Voltooid</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+<!-- Main Content: Kruiscontroles Table -->
+<div class="lg:col-span-8">
+<div class="mb-6 flex justify-between items-end">
+<h2 class="text-2xl font-bold tracking-tight text-on-surface">Kruiscontroles</h2>
+<span class="text-xs font-bold text-on-surface-variant tracking-widest uppercase">5 Actieve Regels</span>
+</div>
+<div class="flex flex-col gap-3">
+<!-- Row A (Expanded) -->
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm">
+<div class="p-5 flex items-center">
+<div class="w-10 h-10 rounded-full bg-error-container/20 flex items-center justify-center text-error mr-4">
+<span class="material-symbols-outlined">cancel</span>
+</div>
+<div class="flex-grow grid grid-cols-4 items-center">
+<div class="col-span-1">
+<p class="font-bold text-on-surface">Chronologie data</p>
+<p class="text-[10px] uppercase font-black text-error">Fout gedetecteerd</p>
+</div>
+<div class="col-span-1 text-sm text-on-surface-variant">
+                                    Einddatum na Begindatum
+                                </div>
+<div class="col-span-1 text-sm font-semibold text-error">
+                                    124 rijen
+                                </div>
+<div class="col-span-1 flex justify-end">
+<span class="px-3 py-1 rounded-full bg-error-container text-on-error-container text-[11px] font-bold uppercase tracking-tighter">Kritiek</span>
+</div>
+</div>
+</div>
+<!-- Detailed Expandable Content -->
+<div class="bg-surface-container-low px-5 py-4 border-l-4 border-error">
+<p class="text-sm font-medium text-on-surface mb-2">
+<span class="font-bold">Details:</span> In 124 gevallen ligt de einddatum vóór de startdatum. Dit wijst op mogelijke invoerfouten of systeemcorruptie.
+                            </p>
+<div class="flex items-center gap-4 text-xs font-mono bg-white p-3 rounded border border-outline-variant/20">
+<span class="text-on-surface-variant uppercase font-sans font-bold">Voorbeeld:</span>
+<span class="bg-surface-container py-1 px-2 rounded">Client: 8829</span>
+<span class="text-on-surface-variant">Start: 2024-10-01</span>
+<span class="material-symbols-outlined text-error text-sm">arrow_forward</span>
+<span class="text-on-surface-variant">Eind: 2024-09-15</span>
+</div>
+</div>
+</div>
+<!-- Row B -->
+<div class="bg-surface-container-lowest rounded-xl p-5 flex items-center hover:bg-surface-container transition-colors">
+<div class="w-10 h-10 rounded-full bg-secondary-container/20 flex items-center justify-center text-secondary mr-4">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+<div class="flex-grow grid grid-cols-4 items-center">
+<div class="col-span-1">
+<p class="font-bold text-on-surface">Budget uitputting</p>
+<p class="text-[10px] uppercase font-black text-secondary">Gecontroleerd</p>
+</div>
+<div class="col-span-1 text-sm text-on-surface-variant">
+                                Binnen productmaximum
+                            </div>
+<div class="col-span-1 text-sm font-semibold text-on-surface-variant">
+                                0 rijen
+                            </div>
+<div class="col-span-1 flex justify-end">
+<span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-bold uppercase tracking-tighter">OK</span>
+</div>
+</div>
+</div>
+<!-- Row C -->
+<div class="bg-surface-container-lowest rounded-xl p-5 flex items-center hover:bg-surface-container transition-colors">
+<div class="w-10 h-10 rounded-full bg-tertiary-fixed/40 flex items-center justify-center text-on-tertiary-fixed-variant mr-4">
+<span class="material-symbols-outlined">warning</span>
+</div>
+<div class="flex-grow grid grid-cols-4 items-center">
+<div class="col-span-1">
+<p class="font-bold text-on-surface">Client matching</p>
+<p class="text-[10px] uppercase font-black text-on-tertiary-fixed-variant">Aandacht vereist</p>
+</div>
+<div class="col-span-1 text-sm text-on-surface-variant">
+                                BSN bekend bij gemeente
+                            </div>
+<div class="col-span-1 text-sm font-semibold text-on-tertiary-fixed-variant">
+                                2 rijen
+                            </div>
+<div class="col-span-1 flex justify-end">
+<span class="px-3 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant text-[11px] font-bold uppercase tracking-tighter">Onbekend</span>
+</div>
+</div>
+</div>
+<!-- Row D -->
+<div class="bg-surface-container-lowest rounded-xl p-5 flex items-center hover:bg-surface-container transition-colors">
+<div class="w-10 h-10 rounded-full bg-secondary-container/20 flex items-center justify-center text-secondary mr-4">
+<span class="material-symbols-outlined">check_circle</span>
+</div>
+<div class="flex-grow grid grid-cols-4 items-center">
+<div class="col-span-1">
+<p class="font-bold text-on-surface">Leeftijdscheck</p>
+<p class="text-[10px] uppercase font-black text-secondary">Gecontroleerd</p>
+</div>
+<div class="col-span-1 text-sm text-on-surface-variant">
+                                Past bij productcode
+                            </div>
+<div class="col-span-1 text-sm font-semibold text-on-surface-variant">
+                                0 rijen
+                            </div>
+<div class="col-span-1 flex justify-end">
+<span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-bold uppercase tracking-tighter">OK</span>
+</div>
+</div>
+</div>
+<!-- Row E -->
+<div class="bg-surface-container-lowest rounded-xl p-5 flex items-center hover:bg-surface-container transition-colors">
+<div class="w-10 h-10 rounded-full bg-tertiary-fixed/40 flex items-center justify-center text-on-tertiary-fixed-variant mr-4">
+<span class="material-symbols-outlined">content_copy</span>
+</div>
+<div class="flex-grow grid grid-cols-4 items-center">
+<div class="col-span-1">
+<p class="font-bold text-on-surface">Dubbele declaraties</p>
+<p class="text-[10px] uppercase font-black text-on-tertiary-fixed-variant">Analyse nodig</p>
+</div>
+<div class="col-span-1 text-sm text-on-surface-variant">
+                                Geen overlappende periodes
+                            </div>
+<div class="col-span-1 text-sm font-semibold text-on-tertiary-fixed-variant">
+                                15 rijen
+                            </div>
+<div class="col-span-1 flex justify-end">
+<span class="px-3 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant text-[11px] font-bold uppercase tracking-tighter">Mogelijk dubbel</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Side: Summary Card -->
+<div class="lg:col-span-4">
+<div class="bg-surface-container-low rounded-2xl p-8 sticky top-24">
+<h2 class="text-xl font-black tracking-tight text-on-surface mb-6">Resultaten kruiscontrole</h2>
+<div class="space-y-6 mb-8">
+<div class="flex justify-between items-center border-b border-outline-variant/30 pb-4">
+<span class="text-sm font-medium text-on-surface-variant">Totaal gecontroleerd</span>
+<span class="text-lg font-bold text-on-surface">12.482</span>
+</div>
+<div class="flex justify-between items-center border-b border-outline-variant/30 pb-4">
+<span class="text-sm font-medium text-on-surface-variant text-error">Kritieke fouten</span>
+<span class="text-lg font-bold text-error">124</span>
+</div>
+<div class="flex justify-between items-center border-b border-outline-variant/30 pb-4">
+<span class="text-sm font-medium text-on-surface-variant text-on-tertiary-fixed-variant">Waarschuwingen</span>
+<span class="text-lg font-bold text-on-tertiary-fixed-variant">17</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-sm font-medium text-on-surface-variant text-secondary">Correcte rijen</span>
+<span class="text-lg font-bold text-secondary">12.341</span>
+</div>
+</div>
+<div class="space-y-3">
+<button class="w-full py-4 bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-xl font-bold tracking-tight shadow-lg shadow-primary/20 flex items-center justify-center gap-2 hover:opacity-90 transition-opacity">
+                            Doorgaan naar AI-Audit
+                            <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+<button class="w-full py-4 bg-surface-container-lowest text-primary rounded-xl font-bold tracking-tight flex items-center justify-center gap-2 hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-sm">download</span>
+                            Exporteer fouten naar Excel
+                        </button>
+</div>
+<div class="mt-8 p-4 bg-white/50 rounded-lg">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">info</span>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+<span class="font-bold text-on-surface">Opmerking:</span> De AI-Audit stap helpt bij het verklaren van de 124 chronologische fouten door patronen in de data te herkennen.
+                            </p>
+</div>
+</div>
+</div>
+<!-- Decorative Asset -->
+<div class="mt-6 rounded-2xl overflow-hidden h-48 relative">
+<img class="w-full h-full object-cover" data-alt="clean professional data dashboard visualization with abstract blue and green nodes representing connected information" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC2VfLPzVcYN33ovrlxOtJZRu-f10uKyHxLZNEJIhHfa7EHrKpNi8zwMgcamULT-yCFdYY4vHlC5RyqxVKgCKDlU5HfjmDwlGaz7Pc_y7mVi1NSrB8YqjrOwnbxQhadpSNiNpn_xm0nstwjUG4PcBNKjVlucIVF8Zbc3YBHEPuPLCWVma7kz618vemxEZhZUnixuPQzmTcAM2q97XysMP52vJk6jgD3FwY-HE-7EOrVnmF05Qa7QiV57RNYWdWwNfikiWP8RuozP-uA"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent flex items-end p-6">
+<p class="text-white text-sm font-medium">Analyseer complexe verbanden met precisie.</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- SideNavBar (Supressed for Transactional Flow as per Shell Logic) -->
+<!-- The SideNav is supressed because this is a focused linear validation step (Step 3 of 5). -->
+</body></html>

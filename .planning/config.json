@@ -1,0 +1,117 @@
+{
+  "projectId": "datahubspecs-part1-mvp",
+  "projectName": "DataPraat Part 1 (Validate & Understand) — MVP",
+  "projectDescription": "General-purpose data validation system with 48 MVP checks across 7 validation phases. Read-only validation engine producing detailed reports and enabling schema tagging for recurring dataset tracking.",
+  "organizationName": "Datahub Specs",
+  "teamMembers": [
+    {
+      "name": "Nathan",
+      "role": "Product Manager / Architect",
+      "email": null,
+      "timezone": "Europe/Amsterdam"
+    }
+  ],
+  "gitConfig": {
+    "branch": "main",
+    "commitStyle": "conventional",
+    "requireApprovalBeforeMerge": false,
+    "requireAllTestsPass": true,
+    "atomicCommits": true,
+    "messageFormat": "PHASE: Descriptive message\n\nDetailed explanation of changes and why they were made."
+  },
+  "phaseExecution": {
+    "sequential": true,
+    "requirePhaseApproval": true,
+    "autoExecuteOnApproval": false,
+    "checkpointProtocol": true,
+    "deviationHandling": "pause_and_ask"
+  },
+  "reviewRequirements": {
+    "codeReviewRequired": false,
+    "architectureReviewRequired": true,
+    "designReviewRequired": true,
+    "testCoverageMinimum": 0.85,
+    "performanceReviewRequired": false
+  },
+  "documentation": {
+    "adrsRequired": true,
+    "testDocRequired": true,
+    "apiDocRequired": true,
+    "architectureDiagramsRequired": false,
+    "updateOnCompletion": true
+  },
+  "deploymentConfig": {
+    "environment": "development",
+    "requireDeploymentApproval": false,
+    "autoDeployOnMerge": false,
+    "rollbackAutomation": false
+  },
+  "qualityGates": {
+    "errorLinting": "error",
+    "warningLinting": "warn",
+    "testFailuresBlock": true,
+    "typeCheckRequired": true,
+    "securityAuditRequired": false
+  },
+  "preferences": {
+    "verbose": true,
+    "showProgressUpdates": true,
+    "estimateTimeRequired": false,
+    "trackBurndown": false,
+    "dailyCheckinsRequired": false
+  },
+  "phaseStructure": {
+    "phase1": {
+      "name": "Vision & Architecture Documentation",
+      "estimatedWeeks": 1,
+      "sequential": false,
+      "requiresApproval": true
+    },
+    "phase2": {
+      "name": "Core Backend Services",
+      "estimatedWeeks": 2,
+      "sequential": true,
+      "requiresApproval": true,
+      "subtasks": [
+        "Function/Rule Registry Service",
+        "Validation Engine (Phases 1-7)",
+        "Input Schema Registry Backend"
+      ]
+    },
+    "phase3": {
+      "name": "UI Components & Integration",
+      "estimatedWeeks": 2,
+      "sequential": false,
+      "requiresApproval": true
+    },
+    "phase4": {
+      "name": "Design System & Styling",
+      "estimatedWeeks": 1,
+      "sequential": false,
+      "requiresApproval": false
+    },
+    "phase5": {
+      "name": "Documentation & Verification",
+      "estimatedWeeks": 1,
+      "sequential": true,
+      "requiresApproval": true
+    }
+  },
+  "sourceControl": {
+    "repositoryUrl": "https://github.com/anthropics/datahubspecs",
+    "defaultBranch": "main",
+    "protectedBranches": [
+      "main"
+    ]
+  },
+  "communicationChannels": {
+    "statusUpdates": "console",
+    "errorNotifications": "console",
+    "completionNotifications": "console"
+  },
+  "archiveConfig": {
+    "archiveCompletedPhases": true,
+    "archiveLocation": ".planning/archive/",
+    "retentionDays": 90
+  }
+}

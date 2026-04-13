@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+
+<html class="light" lang="nl"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DataPraat - Veldcontrole</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-container": "#ffa929",
+                        "on-error-container": "#93000a",
+                        "surface-tint": "#3755c3",
+                        "outline": "#757684",
+                        "on-secondary-container": "#00714d",
+                        "on-primary-fixed-variant": "#173bab",
+                        "tertiary-container": "#6b4200",
+                        "on-tertiary-fixed": "#2a1700",
+                        "surface-variant": "#e3e1eb",
+                        "on-surface": "#1a1b22",
+                        "secondary-fixed": "#6ffbbe",
+                        "secondary-container": "#6cf8bb",
+                        "primary-container": "#1e40af",
+                        "on-primary-container": "#a8b8ff",
+                        "background": "#fbf8ff",
+                        "primary": "#00288e",
+                        "surface-container": "#eeedf7",
+                        "surface": "#fbf8ff",
+                        "surface-container-low": "#f4f2fc",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#444653",
+                        "outline-variant": "#c4c5d5",
+                        "secondary": "#006c49",
+                        "on-primary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "error-container": "#ffdad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.75rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-header { background: rgba(251, 248, 255, 0.8); backdrop-filter: blur(12px); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen pb-64">
+<!-- TopAppBar Section -->
+<header class="fixed top-0 left-0 w-full z-50 glass-header">
+<div class="flex justify-between items-center w-full px-6 py-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary cursor-pointer active:scale-95 duration-150">arrow_back</span>
+<h1 class="text-xl font-bold tracking-tighter text-primary">DataPraat</h1>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant">more_vert</span>
+</div>
+</div>
+</header>
+<main class="pt-20 px-6 max-w-md mx-auto">
+<!-- Breadcrumb -->
+<nav class="mb-6">
+<p class="text-[11px] uppercase tracking-[0.05em] font-bold text-on-surface-variant/60">
+                Validatie <span class="mx-1">›</span> <span class="text-primary">Stap 2 van 5: Veldcontrole</span>
+</p>
+</nav>
+<!-- Top Context Strip -->
+<section class="mb-8 space-y-4">
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-[0_4px_24px_rgba(26,27,34,0.04)] border border-outline-variant/10">
+<div class="flex items-start justify-between mb-3">
+<div class="flex items-center gap-3">
+<div class="p-2 bg-primary-container/10 rounded-lg">
+<span class="material-symbols-outlined text-primary text-xl">description</span>
+</div>
+<div>
+<h2 class="font-semibold text-on-surface leading-tight">jeugdzorg_2024_q4.csv</h2>
+<p class="text-xs text-on-surface-variant">12.847 rijen · 18 kolommen · 2,4 MB</p>
+</div>
+</div>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1 bg-secondary-container/20 text-on-secondary-container rounded-full text-[11px] font-bold uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                    Structurele check geslaagd
+                </div>
+</div>
+</section>
+<!-- Schema Selector Card -->
+<section class="mb-8">
+<div class="bg-surface-container-low rounded-xl p-6 border border-outline-variant/10">
+<label class="block text-[11px] uppercase tracking-widest font-bold text-on-surface-variant mb-4">Wat voor bestand is dit?</label>
+<div class="relative group">
+<div class="w-full bg-surface-container-lowest border-b-2 border-primary py-3 px-4 flex items-center justify-between rounded-t-xl transition-all">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-medium text-sm">Jeugdzorg productieoverzicht (P×Q)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">expand_more</span>
+</div>
+<p class="mt-3 text-xs text-on-surface-variant/80 italic leading-relaxed">
+                        Automatisch herkend op basis van kolomnamen — wijzig indien onjuist
+                    </p>
+</div>
+<div class="mt-4 flex justify-end">
+<button class="text-primary text-xs font-semibold hover:underline flex items-center gap-1">
+                        Schema beheren <span class="material-symbols-outlined text-sm">settings</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Main Content - Kolomcontrole -->
+<section class="space-y-6">
+<h3 class="text-lg font-bold tracking-tight text-on-surface flex items-center gap-2">
+                Kolomcontrole
+                <span class="px-2 py-0.5 bg-surface-container-highest text-on-surface-variant text-[10px] rounded-full">18 kolommen</span>
+</h3>
+<!-- Dynamic List-based Table (Mobile Optimized) -->
+<div class="space-y-4">
+<!-- Row A: bsn -->
+<div class="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/10">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<div class="w-1 h-8 bg-secondary-container rounded-full"></div>
+<div>
+<h4 class="font-mono text-sm font-bold text-primary">bsn</h4>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter font-medium">Tekst · Verplicht</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-secondary-container" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-secondary-fixed-dim" style="width: 100%"></div>
+</div>
+<span class="text-[10px] font-bold text-on-surface-variant">100%</span>
+</div>
+</div>
+<!-- Row B: gemeente_code -->
+<div class="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/10">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<div class="w-1 h-8 bg-secondary-container rounded-full"></div>
+<div>
+<h4 class="font-mono text-sm font-bold text-primary">gemeente_code</h4>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter font-medium">Tekst · Verplicht</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-secondary-container" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-secondary-fixed-dim" style="width: 100%"></div>
+</div>
+<span class="text-[10px] font-bold text-on-surface-variant">100%</span>
+</div>
+</div>
+<!-- Row C: product_categorie -->
+<div class="bg-surface-container-lowest p-4 rounded-xl border-l-4 border-l-on-tertiary-container shadow-sm">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<div>
+<h4 class="font-mono text-sm font-bold text-primary">product_categorie</h4>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter font-medium">Tekst · Verplicht</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-tertiary-container">warning</span>
+</div>
+<div class="flex items-center gap-3 mb-2">
+<div class="flex-1 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-on-tertiary-container" style="width: 98%"></div>
+</div>
+<span class="text-[10px] font-bold text-on-surface-variant">98%</span>
+</div>
+<p class="text-[11px] font-medium text-on-tertiary-container">243 lege waarden gevonden</p>
+</div>
+<!-- Row G: kosten_totaal (EXPANDED) -->
+<div class="bg-error-container/10 border-2 border-error p-5 rounded-xl shadow-lg ring-4 ring-error/5">
+<div class="flex justify-between items-start mb-4">
+<div class="flex items-center gap-3">
+<div class="p-2 bg-error/10 rounded-lg">
+<span class="material-symbols-outlined text-error text-xl">error</span>
+</div>
+<div>
+<h4 class="font-mono text-sm font-bold text-error">kosten_totaal</h4>
+<p class="text-[10px] text-error uppercase tracking-tighter font-bold">Getal · Verplicht</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">cancel</span>
+</div>
+<div class="mb-4">
+<p class="text-xs font-bold text-error mb-2">Bevat negatieve waarden (12 rijen)</p>
+<div class="bg-surface-container-lowest rounded-lg p-4 border border-error/20">
+<p class="text-[10px] uppercase font-bold text-on-surface-variant mb-3 tracking-widest">Voorbeeldwaarden</p>
+<div class="grid grid-cols-3 gap-2 mb-4">
+<div class="bg-surface-container-low font-mono text-[11px] py-1.5 px-2 rounded border border-outline-variant/10 text-error">-120.50</div>
+<div class="bg-surface-container-low font-mono text-[11px] py-1.5 px-2 rounded border border-outline-variant/10 text-error">-5.00</div>
+<div class="bg-surface-container-low font-mono text-[11px] py-1.5 px-2 rounded border border-outline-variant/10 text-error">-1000</div>
+</div>
+<button class="w-full py-2 bg-surface-container-high text-on-surface text-[11px] font-bold rounded-lg hover:bg-surface-container-highest transition-colors">
+                                Toon alle 12 rijen
+                            </button>
+</div>
+</div>
+</div>
+<!-- Row H: postcode -->
+<div class="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/10">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<div class="w-1 h-8 bg-on-tertiary-container rounded-full"></div>
+<div>
+<h4 class="font-mono text-sm font-bold text-primary">postcode</h4>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter font-medium">Tekst · Optioneel</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-tertiary-container">info</span>
+</div>
+<p class="text-[11px] italic text-on-surface-variant">Voorloopnullen mogelijk verwijderd</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Summary Sticky Card -->
+<section class="fixed bottom-0 left-0 w-full z-[60]">
+<div class="bg-white/95 backdrop-blur-2xl border-t border-outline-variant/20 rounded-t-[2rem] p-6 shadow-[0_-12px_48px_rgba(26,27,34,0.08)]">
+<div class="flex items-start justify-between mb-6">
+<div>
+<h3 class="text-sm font-extrabold text-on-surface mb-1">Samenvatting veldcontrole</h3>
+<div class="flex items-center gap-3 text-[11px] font-bold uppercase tracking-tight">
+<span class="text-on-secondary-container flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-on-secondary-container"></span> 15 OK</span>
+<span class="text-on-tertiary-container flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-on-tertiary-container"></span> 2 waarschuwingen</span>
+<span class="text-error flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-error"></span> 1 fout</span>
+</div>
+</div>
+<!-- Mini Donut Visual -->
+<div class="relative w-12 h-12">
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 36 36">
+<circle cx="18" cy="18" fill="none" r="16" stroke="#e8e7f1" stroke-width="4"></circle>
+<circle cx="18" cy="18" fill="none" r="16" stroke="#00714d" stroke-dasharray="80, 100" stroke-width="4"></circle>
+<circle cx="18" cy="18" fill="none" r="16" stroke="#ba1a1a" stroke-dasharray="5, 100" stroke-dashoffset="-80" stroke-width="4"></circle>
+</svg>
+</div>
+</div>
+<div class="space-y-3">
+<button class="w-full py-4 bg-gradient-to-br from-primary to-primary-container text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 active:scale-[0.98] transition-transform">
+<span class="material-symbols-outlined text-[20px]">warning</span>
+                    Doorgaan naar kruiscontrole →
+                </button>
+<button class="w-full py-3 text-primary text-[13px] font-bold bg-primary/5 rounded-xl hover:bg-primary/10 transition-colors">
+                    Bestand corrigeren en opnieuw uploaden
+                </button>
+<p class="text-[10px] text-center text-on-surface-variant/70 leading-tight">
+                    Waarschuwingen blokkeren niet, fouten worden gemarkeerd in elk AI-antwoord.
+                </p>
+</div>
+</div>
+</section>
+<!-- Shared BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-3 bg-[#fbf8ff]/80 dark:bg-slate-950/80 backdrop-blur-xl border-t border-[#c4c5d5]/15 shadow-[0_-4px_24px_rgba(26,27,34,0.04)] pointer-events-none opacity-0">
+<!-- Hidden but present for hierarchy mapping -->
+<div class="flex flex-col items-center justify-center text-[#444653] dark:text-slate-400 px-4 py-1.5">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-inter text-[11px] uppercase tracking-[0.05em] font-medium">Status</span>
+</div>
+</nav>
+</body></html>
