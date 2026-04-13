@@ -27,7 +27,7 @@ export default function PhaseCard({ phase, phaseNum, loading = false, isClickabl
     return (
       <div className="phase-card skeleton">
         <div className="skeleton-header">
-          <div className="skeleton-phase-num">Phase {phaseNum}</div>
+          <div className="skeleton-phase-num" />
           <div className="skeleton-badge" />
         </div>
 
