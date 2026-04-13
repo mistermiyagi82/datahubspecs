@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import './ProgressPage.css'
-import SkeletonPhaseCard from './SkeletonPhaseCard'
+import PhaseCard from './PhaseCard'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
@@ -13,6 +13,7 @@ export default function ProgressPage({ file, fileName, onValidationComplete, onE
   const [isUploading, setIsUploading] = useState(true)
   const [isComplete, setIsComplete] = useState(false)
   const [report, setReport] = useState(null)
+  const [selectedPhase, setSelectedPhase] = useState(null)
 
   useEffect(() => {
     // Create a marker to track if we're still mounted
@@ -232,48 +233,21 @@ export default function ProgressPage({ file, fileName, onValidationComplete, onE
             Required checks. Validation stops if any fail.
           </p>
           <div className="phases-grid">
-            {isComplete ? (
-              // Show real phase cards when complete
-              hardGates.length > 0 ? (
-                hardGates.map(phase => {
-                  const failureCount = phase.checks?.filter(c => !c.passed).length || 0
-                  return (
-                    <div key={phase.phase} className={`phase-card ${phase.status}`}>
-                      <div className="phase-header">
-                        <span className="phase-number">Phase {phase.phase}</span>
-                        <span className="phase-status">
-                          {getStatusIcon(phase.status)} {phase.status.toUpperCase()}
-                        </span>
-                      </div>
-                      <p className="phase-summary">
-                        {phase.checks?.length || 0} check{(phase.checks?.length || 0) !== 1 ? 's' : ''}
-                        {failureCount > 0 && ` • ${failureCount} failure${failureCount !== 1 ? 's' : ''}`}
-                      </p>
-                    </div>
-                  )
-                })
-              ) : (
-                <p className="no-data">No phase data available</p>
-              )
+            {isComplete && hardGates.length === 0 ? (
+              <p className="no-data">No phase data available</p>
             ) : (
-              // Show skeleton cards during validation
-              [1, 2].map(phaseNum => (
-                completedPhases[phaseNum] ? (
-                  <div key={phaseNum} className={`phase-card ${completedPhases[phaseNum].status}`}>
-                    <div className="phase-header">
-                      <span className="phase-number">Phase {phaseNum}</span>
-                      <span className="phase-status">
-                        {getStatusIcon(completedPhases[phaseNum].status)} {completedPhases[phaseNum].status.toUpperCase()}
-                      </span>
-                    </div>
-                    <p className="phase-summary">
-                      {completedPhases[phaseNum].checks?.length || 0} check{(completedPhases[phaseNum].checks?.length || 0) !== 1 ? 's' : ''}
-                    </p>
-                  </div>
-                ) : (
-                  <SkeletonPhaseCard key={phaseNum} phaseNum={phaseNum} />
-                )
-              ))
+              <>
+                {[1, 2].map(phaseNum => (
+                  <PhaseCard
+                    key={phaseNum}
+                    phaseNum={phaseNum}
+                    phase={completedPhases[phaseNum] || (isComplete ? hardGates.find(p => p.phase === phaseNum) : null)}
+                    loading={!completedPhases[phaseNum] && !isComplete}
+                    isClickable={true}
+                    onSelect={setSelectedPhase}
+                  />
+                ))}
+              </>
             )}
           </div>
 
@@ -292,45 +266,51 @@ export default function ProgressPage({ file, fileName, onValidationComplete, onE
               Informational and warning findings. Do not block validation.
             </p>
             <div className="phases-grid">
-              {isComplete ? (
-                // Show real phase cards when complete
-                findings.map(phase => {
-                  const failureCount = phase.checks?.filter(c => !c.passed).length || 0
-                  return (
-                    <div key={phase.phase} className={`phase-card ${phase.status}`}>
-                      <div className="phase-header">
-                        <span className="phase-number">Phase {phase.phase}</span>
-                        <span className="phase-status">
-                          {getStatusIcon(phase.status)} {phase.status.toUpperCase()}
-                        </span>
+              {[3, 4, 5, 6, 7].map(phaseNum => (
+                <PhaseCard
+                  key={phaseNum}
+                  phaseNum={phaseNum}
+                  phase={completedPhases[phaseNum] || (isComplete ? findings.find(p => p.phase === phaseNum) : null)}
+                  loading={!completedPhases[phaseNum] && !isComplete}
+                  isClickable={true}
+                  onSelect={setSelectedPhase}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Phase Detail Modal */}
+        {selectedPhase && (
+          <div className="modal-overlay" onClick={() => setSelectedPhase(null)}>
+            <div className="modal-content" onClick={e => e.stopPropagation()}>
+              <div className="modal-header">
+                <h2>Phase {selectedPhase.phase} Details</h2>
+                <span className={`status-badge ${selectedPhase.status}`}>
+                  {getStatusIcon(selectedPhase.status)} {selectedPhase.status.toUpperCase()}
+                </span>
+                <button className="modal-close" onClick={() => setSelectedPhase(null)}>✕</button>
+              </div>
+
+              <div className="modal-body">
+                <div className="checks-list">
+                  {selectedPhase.checks && selectedPhase.checks.length > 0 ? (
+                    selectedPhase.checks.map((check, idx) => (
+                      <div key={idx} className={`check-item ${check.passed ? 'passed' : 'failed'}`}>
+                        <div className="check-status">
+                          {getStatusIcon(check.passed ? 'pass' : 'warning')}
+                        </div>
+                        <div className="check-content">
+                          <div className="check-id">{check.check_id}</div>
+                          <div className="check-message">{check.message}</div>
+                        </div>
                       </div>
-                      <p className="phase-summary">
-                        {phase.checks?.length || 0} item{(phase.checks?.length || 0) !== 1 ? 's' : ''}
-                        {failureCount > 0 && ` • ${failureCount} warning${failureCount !== 1 ? 's' : ''}`}
-                      </p>
-                    </div>
-                  )
-                })
-              ) : (
-                // Show skeleton cards during validation
-                [3, 4, 5, 6, 7].map(phaseNum => (
-                  completedPhases[phaseNum] ? (
-                    <div key={phaseNum} className={`phase-card ${completedPhases[phaseNum].status}`}>
-                      <div className="phase-header">
-                        <span className="phase-number">Phase {phaseNum}</span>
-                        <span className="phase-status">
-                          {getStatusIcon(completedPhases[phaseNum].status)} {completedPhases[phaseNum].status.toUpperCase()}
-                        </span>
-                      </div>
-                      <p className="phase-summary">
-                        {completedPhases[phaseNum].checks?.length || 0} item{(completedPhases[phaseNum].checks?.length || 0) !== 1 ? 's' : ''}
-                      </p>
-                    </div>
+                    ))
                   ) : (
-                    <SkeletonPhaseCard key={phaseNum} phaseNum={phaseNum} />
-                  )
-                ))
-              )}
+                    <p className="no-data">No check details available</p>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         )}
