@@ -8,6 +8,8 @@ from pathlib import Path
 # Add src to path
 sys.path.insert(0, str(Path(__file__).parent))
 
+# Import validators first to trigger auto-registration
+from src import validators  # noqa: F401
 from src.validation_engine import ValidationEngine
 from src.rule_registry import get_registry
 
