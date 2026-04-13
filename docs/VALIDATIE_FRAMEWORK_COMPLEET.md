@@ -234,15 +234,15 @@ Niets is op dit moment gebouwd. Alles moet nog worden geïmplementeerd.
 
 ## Samenvatting
 
-| Fase | MVP | Later | Totaal |
-|------|:---:|:---:|:---:|
-| 1 — Bestandscontrole | 10 | 0 | 10 |
-| 2 — Structuurherkenning | 13 | 0 | 13 |
-| 3 — Beschrijvende Statistiek | 7 | 0 | 7 |
-| 4 — Inhoudsvalidatie | 12 | 7 | 19 |
-| 5 — Consistentiecontroles | 2 | 13 | 15 |
-| 6 — Statistische Analyse | 2 | 4 | 6 |
-| 7 — Intelligente Analyse | 2 | 4 | 6 |
-| **Totaal** | **48** | **28** | **76** |
+| Fase | MVP | Demo | Later | Totaal |
+|------|:---:|:---:|:---:|:---:|
+| 1 — Bestandscontrole | 10 | 3 | 0 | 10 |
+| 2 — Structuurherkenning | 13 | 2 | 0 | 13 |
+| 3 — Beschrijvende Statistiek | 7 | 2 | 0 | 7 |
+| 4 — Inhoudsvalidatie | 12 | 2 | 7 | 19 |
+| 5 — Consistentiecontroles | 2 | 1 | 13 | 15 |
+| 6 — Statistische Analyse | 2 | 0 | 4 | 6 |
+| 7 — Intelligente Analyse | 2 | 0 | 4 | 6 |
+| **Totaal** | **48** | **10** | **28** | **76** |
 
 Alles moet nog gebouwd worden. Niets is geïmplementeerd.
