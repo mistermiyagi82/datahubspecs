@@ -41,6 +41,7 @@ export default function PhaseCard({ phase, phaseNum, loading = false, isClickabl
           <div className="skeleton-line" />
           <div className="skeleton-line short" />
           <div className="skeleton-line medium" />
+          <div className="skeleton-line" />
         </div>
       </div>
     )
