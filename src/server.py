@@ -1,11 +1,12 @@
 """FastAPI server with validation endpoints."""
 
+import asyncio
 import hashlib
 import json
 from typing import Optional
 
 from fastapi import FastAPI, File, UploadFile, Depends, HTTPException, Form
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 import uvicorn
@@ -103,6 +104,112 @@ async def validate_file(
             },
             status_code=500,
         )
+
+
+# SSE endpoint for real-time progress streaming
+@app.post("/validate/stream")
+async def validate_file_stream(
+    file: UploadFile = File(...),
+    schema_name: Optional[str] = Form(None),
+    db: Session = Depends(get_db),
+):
+    """
+    Validate a CSV file with Server-Sent Events (SSE) progress streaming.
+
+    Streams progress events as each phase completes:
+    - Event type 'progress': {"phase": N, "step": M, "total": 45, "phase_result": {...}}
+    - Event type 'complete': Full validation report JSON
+    - Event type 'error': {"error": "error message"}
+    """
+    # Read file content immediately before creating generator
+    # This prevents the file from being closed before the generator accesses it
+    try:
+        content = await file.read()
+    except Exception as e:
+        async def error_generator():
+            yield f"event: error\ndata: {json.dumps({'error': f'Failed to read file: {str(e)}'})}\n\n"
+        return StreamingResponse(
+            error_generator(),
+            media_type="text/event-stream"
+        )
+
+    async def generate_progress(file_content, file_name):
+        try:
+
+            # Check file size
+            if len(file_content) > MAX_FILE_SIZE:
+                yield f"event: error\ndata: {json.dumps({'error': f'File exceeds maximum size of {MAX_FILE_SIZE / (1024**3):.1f}GB'})}\n\n"
+                return
+
+            engine = ValidationEngine(db)
+
+            # Run validation with streaming and emit progress events
+            step_count = 0
+            total_steps = 45  # Total checks across all phases
+            phases_results = {}
+
+            # Use the streaming method to get phases one by one
+            for phase_num, phase_result in engine.validate_file_streaming(
+                file_content=file_content,
+                file_name=file_name,
+                schema_name=schema_name,
+            ):
+                # Store for final report
+                phases_results[phase_num] = phase_result
+
+                # Count checks in this phase
+                checks_count = len(phase_result.get('checks', []))
+                step_count += checks_count
+
+                # Emit progress event
+                progress_event = {
+                    'phase': phase_num,
+                    'step': step_count,
+                    'total': total_steps,
+                    'phase_result': phase_result
+                }
+                yield f"data: {json.dumps(progress_event)}\n\n"
+                await asyncio.sleep(0.05)  # Small delay to ensure event delivery
+
+            # Build complete report from all phases and emit completion event
+            file_hash = hashlib.sha256(file_content).hexdigest()
+
+            # Determine overall status
+            overall_status = "valid"
+            for phase_num, phase_result in phases_results.items():
+                if phase_num <= 2:  # Hard gates
+                    if phase_result.get("status") in ["error", "fail"]:
+                        overall_status = "invalid"
+                else:  # Soft gates
+                    if phase_result.get("status") in ["error", "fail"] and overall_status != "invalid":
+                        overall_status = "warnings"
+
+            report = engine._create_report(
+                file_hash=file_hash,
+                file_name=file_name,
+                status=overall_status,
+                phases=phases_results,
+            )
+            yield f"event: complete\ndata: {json.dumps(report)}\n\n"
+
+        except Exception as e:
+            import traceback
+            error_msg = str(e)
+            tb_str = traceback.format_exc()
+            print(f"Error in SSE stream: {error_msg}")
+            print(tb_str)
+            error_event = {'error': error_msg, 'traceback': tb_str}
+            yield f"event: error\ndata: {json.dumps(error_event)}\n\n"
+
+    return StreamingResponse(
+        generate_progress(content, file.filename),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no"  # Disable buffering for Nginx
+        }
+    )
 
 
 @app.get("/validate/{file_hash}")

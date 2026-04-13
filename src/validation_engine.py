@@ -104,6 +104,77 @@ class ValidationEngine:
 
         return report
 
+    def validate_file_streaming(
+        self,
+        file_content: bytes,
+        file_name: str,
+        schema_name: Optional[str] = None,
+    ):
+        """
+        Validate a file and yield progress for each phase.
+
+        This is designed for SSE streaming endpoints that need to yield
+        progress events as each phase completes.
+
+        Yields:
+            Tuples of (phase_num, phase_result) as each phase completes
+        """
+        # Compute file hash
+        file_hash = hashlib.sha256(file_content).hexdigest()
+
+        # Parse CSV with auto-detected delimiter
+        try:
+            df = self._parse_csv_with_delimiter_detection(file_content)
+        except Exception as e:
+            # Yield error for first phase
+            yield (1, {
+                "phase": 1,
+                "name": "Bestandscontrole",
+                "status": "error",
+                "checks": [],
+                "timestamp": datetime.utcnow().isoformat(),
+                "error": str(e),
+            })
+            return
+
+        # Run through phases and yield each result
+        phases_report = {}
+        overall_status = "valid"
+
+        for phase_num in range(1, 8):
+            phase_result = self._run_phase(phase_num, df, file_hash, file_name)
+            phases_report[phase_num] = phase_result
+
+            # Hard gates: Phases 1-2 failures cause immediate invalid status
+            if phase_num <= 2:
+                if phase_result.get("status") in ["error", "fail"]:
+                    has_failure = any(
+                        not check.get("passed", True)
+                        for check in phase_result.get("checks", [])
+                    )
+                    if has_failure:
+                        overall_status = "invalid"
+            # Soft gates: Phases 3-7 failures only cause warnings
+            elif phase_result.get("status") in ["error", "fail"]:
+                if overall_status != "invalid":
+                    overall_status = "warnings"
+
+            # Yield this phase's result
+            yield (phase_num, phase_result)
+
+        # Store in database
+        if self.db:
+            report = self._create_report(
+                file_hash=file_hash,
+                file_name=file_name,
+                status=overall_status,
+                phases=phases_report,
+                row_count=len(df),
+                column_count=len(df.columns),
+                columns=list(df.columns),
+            )
+            self._store_result(file_hash, file_name, overall_status, report)
+
     def _run_phase(
         self,
         phase_num: int,

@@ -2,32 +2,35 @@ import React, { useState } from 'react'
 import UploadZone from './components/UploadZone'
 import ValidationResults from './components/ValidationResults'
 import SchemaTagging from './components/SchemaTagging'
+import ProgressPage from './components/ProgressPage'
 import { validateFile, downloadReport } from './api'
 import './App.css'
 
 export default function App() {
-  const [step, setStep] = useState('upload') // 'upload', 'results', 'tagging', 'success'
+  const [step, setStep] = useState('upload') // 'upload', 'progress', 'results', 'tagging', 'success'
   const [validationReport, setValidationReport] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState(null)
   const [taggedSchema, setTaggedSchema] = useState(null)
+  const [currentFile, setCurrentFile] = useState(null)
 
-  const handleFileSelected = async (file) => {
-    setIsLoading(true)
+  const handleFileSelected = (file) => {
+    // Immediately show progress page without trying to validate with old method
+    setCurrentFile(file)
+    setStep('progress')
     setError(null)
+  }
 
-    try {
-      const report = await validateFile(file, (progress) => {
-        // Progress can be used to update UI if needed
-        console.log(`Upload progress: ${progress}%`)
-      })
+  const handleValidationComplete = (report) => {
+    // Keep on progress page - it now shows results inline
+    setValidationReport(report)
+    // Don't transition away - ProgressPage handles both progress and results display
+  }
 
-      setValidationReport(report)
-      setStep('results')
-    } catch (err) {
-      setError(err.message || 'Failed to validate file. Please try again.')
-      setIsLoading(false)
-    }
+  const handleValidationError = (error) => {
+    setError(error)
+    setStep('upload')
+    setCurrentFile(null)
   }
 
   const handleRetry = () => {
@@ -85,6 +88,17 @@ export default function App() {
                 <p>Uploading and validating your file...</p>
               </div>
             )}
+          </div>
+        )}
+
+        {step === 'progress' && currentFile && (
+          <div className="step-container">
+            <ProgressPage
+              file={currentFile}
+              fileName={currentFile.name}
+              onValidationComplete={handleValidationComplete}
+              onError={handleValidationError}
+            />
           </div>
         )}
 

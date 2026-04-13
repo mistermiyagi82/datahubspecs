@@ -1,0 +1,437 @@
+.progress-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.progress-page.error {
+  background: linear-gradient(135deg, #fef5e7 0%, #fadbd8 100%);
+}
+
+.progress-container {
+  width: 90%;
+  max-width: 900px;
+  padding: 40px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.progress-container h2 {
+  font-size: 28px;
+  margin-bottom: 8px;
+  color: #333;
+  font-weight: 600;
+}
+
+.file-name {
+  color: #666;
+  margin-bottom: 32px;
+  font-size: 14px;
+  word-break: break-word;
+}
+
+.error-message {
+  color: #c62828;
+  padding: 16px;
+  background-color: #ffebee;
+  border-left: 4px solid #c62828;
+  border-radius: 4px;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+
+.btn-retry {
+  padding: 10px 24px;
+  background-color: #0066cc;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-retry:hover {
+  background-color: #0052a3;
+}
+
+/* Upload progress state */
+.upload-progress {
+  margin-bottom: 40px;
+}
+
+.upload-progress .status {
+  display: block;
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+/* Step counter */
+.step-counter {
+  margin-bottom: 40px;
+}
+
+.step {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: #0066cc;
+}
+
+/* Progress bar */
+.progress-bar {
+  width: 100%;
+  height: 12px;
+  background-color: #e0e0e0;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0066cc, #0052a3);
+  transition: width 0.3s ease;
+  box-shadow: 0 0 10px rgba(0, 102, 204, 0.5);
+}
+
+.progress-fill.uploading {
+  background: linear-gradient(
+    90deg,
+    #0066cc,
+    #0052a3,
+    #0066cc
+  );
+  background-size: 200% 100%;
+  animation: uploadProgress 2s ease-in-out infinite;
+}
+
+@keyframes uploadProgress {
+  0% {
+    background-position: 0% center;
+  }
+  50% {
+    background-position: 100% center;
+  }
+  100% {
+    background-position: 0% center;
+  }
+}
+
+/* Phase cards grid */
+.phases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 40px;
+}
+
+/* Completed phase card */
+.phase-card-result {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 16px;
+  background-color: #fafafa;
+  transition: all 0.3s ease;
+  animation: fadeInScale 0.3s ease;
+}
+
+.phase-card-result:hover {
+  border-color: #0066cc;
+  box-shadow: 0 2px 8px rgba(0, 102, 204, 0.15);
+}
+
+.phase-card-result .phase-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.phase-card-result .phase-number {
+  font-weight: 600;
+  color: #333;
+  font-size: 14px;
+}
+
+.phase-card-result .phase-status {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.phase-card-result .phase-status.pass {
+  color: #2e7d32;
+}
+
+.phase-card-result .phase-status.fail {
+  color: #c62828;
+}
+
+.phase-card-result .phase-status.warning {
+  color: #e65100;
+}
+
+.phase-card-result .phase-summary {
+  margin: 0;
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Progress and Results sections */
+.progress-section {
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.progress-section.fade-out {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+  position: absolute;
+}
+
+.results-section {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  pointer-events: none;
+}
+
+.results-section.fade-in {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Results header */
+.results-header {
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.results-header h2 {
+  margin: 0;
+  font-size: 28px;
+  color: #333;
+  font-weight: 600;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.status-badge.valid {
+  background-color: #e8f5e9;
+  color: #2e7d32;
+  border: 1px solid #a5d6a7;
+}
+
+.status-badge.warnings {
+  background-color: #fff3e0;
+  color: #e65100;
+  border: 1px solid #ffe0b2;
+}
+
+.status-badge.failed {
+  background-color: #ffebee;
+  color: #c62828;
+  border: 1px solid #ef9a9a;
+}
+
+.status-badge.unknown {
+  background-color: #f5f5f5;
+  color: #666;
+  border: 1px solid #e0e0e0;
+}
+
+/* Results section groups */
+.results-section-group {
+  margin-bottom: 40px;
+}
+
+.results-section-group h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.section-description {
+  color: #666;
+  font-size: 13px;
+  margin-bottom: 16px;
+  font-style: italic;
+}
+
+/* Phase cards styling */
+.phase-card {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 16px;
+  background-color: #fafafa;
+  transition: all 0.3s ease;
+  animation: fadeInScale 0.4s ease;
+}
+
+.phase-card:hover {
+  border-color: #0066cc;
+  box-shadow: 0 2px 8px rgba(0, 102, 204, 0.15);
+}
+
+.phase-card.pass,
+.phase-card.passed {
+  border-left: 4px solid #2e7d32;
+  background-color: #f1f8f4;
+}
+
+.phase-card.fail,
+.phase-card.failed {
+  border-left: 4px solid #c62828;
+  background-color: #fef5f5;
+}
+
+.phase-card.warning,
+.phase-card.warnings {
+  border-left: 4px solid #e65100;
+  background-color: #fef9f3;
+}
+
+.phase-card.info {
+  border-left: 4px solid #1565c0;
+  background-color: #f3f6fc;
+}
+
+.phase-card .phase-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.phase-card .phase-number {
+  font-weight: 600;
+  color: #333;
+  font-size: 14px;
+}
+
+.phase-card .phase-status {
+  font-weight: 600;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.phase-card .phase-status {
+  color: #666;
+}
+
+.phase-card.pass .phase-status,
+.phase-card.passed .phase-status {
+  color: #2e7d32;
+}
+
+.phase-card.fail .phase-status,
+.phase-card.failed .phase-status {
+  color: #c62828;
+}
+
+.phase-card.warning .phase-status,
+.phase-card.warnings .phase-status {
+  color: #e65100;
+}
+
+.phase-card .phase-summary {
+  margin: 0;
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Error banner */
+.error-banner {
+  padding: 16px;
+  background-color: #ffebee;
+  border: 1px solid #ef9a9a;
+  border-radius: 4px;
+  margin-top: 16px;
+}
+
+.error-banner p {
+  margin: 0;
+  color: #c62828;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* No data message */
+.no-data {
+  color: #999;
+  font-size: 13px;
+  font-style: italic;
+  padding: 20px;
+  text-align: center;
+  margin: 0;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .progress-container {
+    padding: 24px;
+  }
+
+  .progress-container h2 {
+    font-size: 22px;
+  }
+
+  .phases-grid {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+  }
+
+  .step {
+    font-size: 16px;
+  }
+
+  .results-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .results-header h2 {
+    font-size: 22px;
+  }
+
+  .status-badge {
+    align-self: flex-start;
+  }
+}
