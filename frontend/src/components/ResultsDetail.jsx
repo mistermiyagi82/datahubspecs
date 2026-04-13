@@ -7,30 +7,38 @@ export default function ResultsDetail({ phase, onClose }) {
 
   if (!phase) return null
 
-  const { phase: phaseNum, status, findings = [] } = phase
+  const { phase: phaseNum, status, checks = [] } = phase
 
   const getStatusColor = (status) => {
-    switch (status) {
+    const s = status?.toUpperCase() || ''
+    switch (s) {
+      case 'PASS':
       case 'PASSED':
-        return '#4caf50'
+        return '#2e7d32'
+      case 'FAIL':
       case 'FAILED':
-        return '#f44336'
+        return '#c62828'
       case 'WARNING':
-        return '#ff9800'
+      case 'WARNINGS':
+        return '#e65100'
       case 'INFO':
-        return '#2196f3'
+        return '#1565c0'
       default:
-        return '#999'
+        return '#666'
     }
   }
 
   const getStatusIcon = (status) => {
-    switch (status) {
+    const s = status?.toUpperCase() || ''
+    switch (s) {
+      case 'PASS':
       case 'PASSED':
         return '✓'
+      case 'FAIL':
       case 'FAILED':
         return '✗'
       case 'WARNING':
+      case 'WARNINGS':
         return '⚠'
       case 'INFO':
         return 'ℹ'
@@ -59,17 +67,17 @@ export default function ResultsDetail({ phase, onClose }) {
               {status}
             </span>
             <span className="finding-count">
-              {findings.length} finding{findings.length !== 1 ? 's' : ''}
+              {checks.length} finding{checks.length !== 1 ? 's' : ''}
             </span>
           </div>
 
-          {findings.length === 0 ? (
+          {checks.length === 0 ? (
             <div className="no-findings">
               <p>No findings for this phase.</p>
             </div>
           ) : (
             <div className="findings-list">
-              {findings.map((finding, idx) => (
+              {checks.map((finding, idx) => (
                 <div
                   key={idx}
                   className="finding-detail"
@@ -83,10 +91,10 @@ export default function ResultsDetail({ phase, onClose }) {
                     <span
                       className="finding-status"
                       style={{
-                        color: getStatusColor(finding.status),
+                        color: getStatusColor(finding.passed ? 'pass' : 'warning'),
                       }}
                     >
-                      {getStatusIcon(finding.status)}
+                      {getStatusIcon(finding.passed ? 'pass' : 'warning')}
                     </span>
                     <span className="check-id">{finding.check_id}</span>
                     <span className="check-message">{finding.message}</span>
@@ -115,10 +123,14 @@ export default function ResultsDetail({ phase, onClose }) {
                         </div>
                       )}
 
-                      {finding.details && (
+                      {finding.details && Object.keys(finding.details).length > 0 && (
                         <div className="detail-section">
                           <h4>Details</h4>
-                          <p className="detail-text">{finding.details}</p>
+                          <p className="detail-text">
+                            {typeof finding.details === 'object'
+                              ? JSON.stringify(finding.details, null, 2)
+                              : finding.details}
+                          </p>
                         </div>
                       )}
 

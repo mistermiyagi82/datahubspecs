@@ -147,10 +147,20 @@ class ValidationEngine:
                 })
                 phase_status = "fail"
 
+        # Determine phase status based on hard/soft gates
+        if phase_status == "pass":
+            final_status = "pass"
+        elif phase_num <= 2:
+            # Hard gates: Phase 1-2 failures are "fail" (hard failure)
+            final_status = "fail"
+        else:
+            # Soft gates: Phase 3-7 failures are "warning" (continue validation)
+            final_status = "warning"
+
         return {
             "phase": phase_num,
             "name": phase_name,
-            "status": "pass" if phase_status == "pass" else "warning",
+            "status": final_status,
             "checks": checks,
             "timestamp": datetime.utcnow().isoformat(),
         }

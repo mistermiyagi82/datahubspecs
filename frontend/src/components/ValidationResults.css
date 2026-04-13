@@ -131,6 +131,22 @@
 .phase-status {
   font-weight: bold;
   font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Color icons in phase status */
+.phase-card.passed .phase-status {
+  color: #2e7d32 !important;
+}
+
+.phase-card.failed .phase-status {
+  color: #c62828 !important;
+}
+
+.phase-card.warning .phase-status {
+  color: #e65100 !important;
 }
 
 .phase-summary {
@@ -144,6 +160,22 @@
   font-weight: 500;
 }
 
+/* Color phase summaries based on content */
+.phase-card.passed .phase-summary p {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+.phase-card.failed .phase-summary p {
+  color: #c62828;
+  font-weight: 600;
+}
+
+.phase-card.warning .phase-summary p {
+  color: #e65100;
+  font-weight: 600;
+}
+
 .findings-preview {
   border-top: 1px solid #e0e0e0;
   padding-top: 12px;
@@ -155,6 +187,22 @@
   gap: 8px;
   margin-bottom: 8px;
   font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+/* Color findings based on status */
+.phase-card.passed .finding-item {
+  background-color: #f1f8f6;
+}
+
+.phase-card.warning .finding-item {
+  background-color: #fff9f0;
+}
+
+.phase-card.failed .finding-item {
+  background-color: #fff5f5;
 }
 
 .finding-item:last-child {
@@ -164,13 +212,45 @@
 .finding-status {
   flex-shrink: 0;
   font-weight: bold;
-  color: #666;
+  font-size: 16px;
+}
+
+/* Color icons based on check status */
+.phase-card.passed .finding-status {
+  color: #2e7d32;
+}
+
+.phase-card.warning .finding-status {
+  color: #e65100;
+}
+
+.phase-card.failed .finding-status {
+  color: #c62828;
+}
+
+/* Color status icons based on status */
+.phase-header .phase-status {
+  margin-left: auto;
 }
 
 .finding-text {
   color: #555;
   line-height: 1.4;
   word-break: break-word;
+  font-weight: 500;
+}
+
+/* Color text based on phase status */
+.phase-card.passed .finding-text {
+  color: #1b5e20;
+}
+
+.phase-card.warning .finding-text {
+  color: #bf360c;
+}
+
+.phase-card.failed .finding-text {
+  color: #b71c1c;
 }
 
 .more-findings {

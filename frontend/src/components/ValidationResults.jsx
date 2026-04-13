@@ -21,27 +21,38 @@ export default function ValidationResults({ report, onRetry, onTagSchema }) {
   const findings = phasesArray.filter(p => p.phase >= 3)
 
   const getStatusColor = (status) => {
-    switch (status) {
+    const s = status?.toUpperCase() || ''
+    switch (s) {
+      case 'PASS':
       case 'PASSED':
-        return '#4caf50'
+        return '#2e7d32' // Rich green
+      case 'FAIL':
       case 'FAILED':
-        return '#f44336'
+        return '#c62828' // Rich red
       case 'WARNING':
-        return '#ff9800'
+      case 'WARNINGS':
+        return '#e65100' // Rich orange
       case 'INFO':
-        return '#2196f3'
+        return '#1565c0' // Rich blue
       default:
-        return '#999'
+        return '#666'
     }
   }
 
   const getStatusIcon = (status) => {
-    switch (status) {
+    const s = status?.toUpperCase() || ''
+    switch (s) {
+      case 'PASS':
       case 'PASSED':
+      case 'VALID':
         return '✓'
+      case 'FAIL':
       case 'FAILED':
+      case 'INVALID':
+      case 'ERROR':
         return '✗'
       case 'WARNING':
+      case 'WARNINGS':
         return '⚠'
       case 'INFO':
         return 'ℹ'
@@ -51,7 +62,7 @@ export default function ValidationResults({ report, onRetry, onTagSchema }) {
   }
 
   const overallStatus = status || 'UNKNOWN'
-  const isPassed = overallStatus.includes('PASSED') || overallStatus === 'APPROVED'
+  const isPassed = overallStatus === 'valid' || overallStatus === 'warnings'
 
   return (
     <div className="validation-results">
@@ -74,13 +85,16 @@ export default function ValidationResults({ report, onRetry, onTagSchema }) {
         <div className="phases-grid">
           {hardGates.length > 0 ? (
             hardGates.map((phase) => {
-              const { phase: phaseNum, status: phaseStatus, findings: phaseFinding } = phase
-              const failureCount = phaseFinding?.filter(f => f.status === 'FAILED').length || 0
+              const { phase: phaseNum, status: phaseStatus, checks } = phase
+              // Map "fail" to "failed" for CSS class name
+              const cssStatus = phaseStatus === 'fail' ? 'failed' : phaseStatus.toLowerCase()
+              const displayStatus = phaseStatus === 'fail' ? 'FAILED' : phaseStatus.toUpperCase()
+              const failureCount = checks?.filter(c => !c.passed).length || 0
 
               return (
                 <div
                   key={phaseNum}
-                  className={`phase-card ${phaseStatus.toLowerCase()}`}
+                  className={`phase-card ${cssStatus}`}
                   onClick={() => setSelectedPhase(phase)}
                   style={{ cursor: 'pointer' }}
                 >
@@ -97,21 +111,21 @@ export default function ValidationResults({ report, onRetry, onTagSchema }) {
                     </div>
                   )}
 
-                  {phaseFinding && phaseFinding.length > 0 && (
+                  {checks && checks.length > 0 && (
                     <div className="findings-preview">
-                      {phaseFinding.slice(0, 3).map((finding, idx) => (
+                      {checks.slice(0, 3).map((check, idx) => (
                         <div key={idx} className="finding-item">
                           <span className="finding-status">
-                            {getStatusIcon(finding.status)}
+                            {getStatusIcon(check.passed ? 'pass' : 'fail')}
                           </span>
                           <span className="finding-text">
-                            {finding.check_id}: {finding.message}
+                            {check.check_id}: {check.message}
                           </span>
                         </div>
                       ))}
-                      {phaseFinding.length > 3 && (
+                      {checks.length > 3 && (
                         <p className="more-findings">
-                          +{phaseFinding.length - 3} more
+                          +{checks.length - 3} more
                         </p>
                       )}
                     </div>
@@ -149,9 +163,9 @@ export default function ValidationResults({ report, onRetry, onTagSchema }) {
 
           <div className="phases-grid">
             {findings.map((phase) => {
-              const { phase: phaseNum, status: phaseStatus, findings: phaseFinding } = phase
-              const warningCount = phaseFinding?.filter(f => f.status === 'WARNING').length || 0
-              const infoCount = phaseFinding?.filter(f => f.status === 'INFO').length || 0
+              const { phase: phaseNum, status: phaseStatus, checks: phaseChecks } = phase
+              const warningCount = phaseChecks?.filter(c => !c.passed).length || 0
+              const infoCount = phaseChecks?.filter(c => c.passed).length || 0
 
               return (
                 <div
@@ -173,21 +187,21 @@ export default function ValidationResults({ report, onRetry, onTagSchema }) {
                     {warningCount === 0 && infoCount === 0 && <p>No findings</p>}
                   </div>
 
-                  {phaseFinding && phaseFinding.length > 0 && (
+                  {phaseChecks && phaseChecks.length > 0 && (
                     <div className="findings-preview">
-                      {phaseFinding.slice(0, 3).map((finding, idx) => (
+                      {phaseChecks.slice(0, 3).map((check, idx) => (
                         <div key={idx} className="finding-item">
                           <span className="finding-status">
-                            {getStatusIcon(finding.status)}
+                            {getStatusIcon(check.passed ? 'pass' : 'warning')}
                           </span>
                           <span className="finding-text">
-                            {finding.check_id}: {finding.message}
+                            {check.check_id}: {check.message}
                           </span>
                         </div>
                       ))}
-                      {phaseFinding.length > 3 && (
+                      {phaseChecks.length > 3 && (
                         <p className="more-findings">
-                          +{phaseFinding.length - 3} more
+                          +{phaseChecks.length - 3} more
                         </p>
                       )}
                     </div>
