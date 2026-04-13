@@ -1,0 +1,89 @@
+.upload-zone {
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  padding: 40px;
+  text-align: center;
+  background-color: #fafafa;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.upload-zone:hover {
+  border-color: #0066cc;
+  background-color: #f0f7ff;
+}
+
+.upload-zone.active {
+  border-color: #0066cc;
+  background-color: #e3f2fd;
+  box-shadow: 0 0 10px rgba(0, 102, 204, 0.2);
+}
+
+.upload-content {
+  pointer-events: none;
+}
+
+.upload-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.upload-zone h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.upload-zone p {
+  margin: 4px 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.file-types {
+  color: #999;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.file-size {
+  color: #999;
+  font-size: 12px;
+}
+
+.selected-file {
+  margin-top: 20px;
+  padding: 12px;
+  background-color: #e8f5e9;
+  border-radius: 4px;
+  border-left: 4px solid #4caf50;
+}
+
+.selected-file p {
+  color: #2e7d32;
+  margin: 4px 0;
+}
+
+.uploading {
+  margin-top: 20px;
+}
+
+.uploading p {
+  color: #0066cc;
+  margin-bottom: 12px;
+}
+
+.spinner {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #0066cc;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

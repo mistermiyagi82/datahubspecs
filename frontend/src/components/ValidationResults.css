@@ -1,0 +1,291 @@
+.validation-results {
+  background-color: white;
+  border-radius: 8px;
+  padding: 24px;
+  margin-top: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eee;
+}
+
+.file-info h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.file-info p {
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-weight: bold;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.status-badge.passed,
+.status-badge.approved,
+.status-badge.approved_with_warnings {
+  background-color: #e8f5e9;
+  color: #2e7d32;
+}
+
+.status-badge.failed,
+.status-badge.rejected {
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.status-badge.warning {
+  background-color: #fff3e0;
+  color: #e65100;
+}
+
+.status-badge.info {
+  background-color: #e3f2fd;
+  color: #1565c0;
+}
+
+.section {
+  margin-bottom: 32px;
+}
+
+.section h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.section-description {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 16px;
+}
+
+.phases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.phase-card {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 16px;
+  transition: all 0.2s;
+}
+
+.phase-card:hover {
+  border-color: #0066cc;
+  box-shadow: 0 2px 8px rgba(0, 102, 204, 0.15);
+  transform: translateY(-2px);
+}
+
+.phase-card.passed {
+  border-left: 4px solid #4caf50;
+  background-color: #fafafa;
+}
+
+.phase-card.failed,
+.phase-card.rejected {
+  border-left: 4px solid #f44336;
+  background-color: #fff5f5;
+}
+
+.phase-card.warning {
+  border-left: 4px solid #ff9800;
+  background-color: #fff9f5;
+}
+
+.phase-card.info {
+  border-left: 4px solid #2196f3;
+  background-color: #f5f9ff;
+}
+
+.phase-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.phase-number {
+  font-weight: bold;
+  color: #333;
+  font-size: 14px;
+}
+
+.phase-status {
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.phase-summary {
+  margin-bottom: 12px;
+}
+
+.phase-summary p {
+  margin: 0;
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+}
+
+.findings-preview {
+  border-top: 1px solid #e0e0e0;
+  padding-top: 12px;
+}
+
+.finding-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.finding-item:last-child {
+  margin-bottom: 0;
+}
+
+.finding-status {
+  flex-shrink: 0;
+  font-weight: bold;
+  color: #666;
+}
+
+.finding-text {
+  color: #555;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.more-findings {
+  font-size: 11px;
+  color: #999;
+  margin: 8px 0 0 0;
+  font-style: italic;
+}
+
+.no-data {
+  color: #999;
+  font-size: 13px;
+  padding: 16px;
+  text-align: center;
+}
+
+.error-banner {
+  background-color: #ffebee;
+  border: 1px solid #f44336;
+  border-radius: 6px;
+  padding: 16px;
+  margin: 24px 0;
+}
+
+.error-banner h3 {
+  color: #c62828;
+  margin-bottom: 8px;
+}
+
+.error-banner p {
+  color: #d32f2f;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.success-banner {
+  background-color: #e8f5e9;
+  border: 1px solid #4caf50;
+  border-radius: 6px;
+  padding: 16px;
+  margin: 24px 0;
+}
+
+.success-banner h3 {
+  color: #2e7d32;
+  margin-bottom: 8px;
+}
+
+.success-banner p {
+  color: #388e3c;
+  font-size: 14px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #eee;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-retry {
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background-color: #0066cc;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #0052a3;
+}
+
+.btn-secondary {
+  background-color: #f0f0f0;
+  color: #333;
+  border: 1px solid #ddd;
+}
+
+.btn-secondary:hover {
+  background-color: #e0e0e0;
+}
+
+.btn-retry {
+  background-color: #f44336;
+  color: white;
+}
+
+.btn-retry:hover {
+  background-color: #d32f2f;
+}
+
+@media (max-width: 768px) {
+  .phases-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .results-header {
+    flex-direction: column;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+  }
+
+  .action-buttons button {
+    width: 100%;
+  }
+}

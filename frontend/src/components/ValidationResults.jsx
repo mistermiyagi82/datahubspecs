@@ -1,0 +1,226 @@
+import React, { useState } from 'react'
+import ResultsDetail from './ResultsDetail'
+import './ValidationResults.css'
+
+export default function ValidationResults({ report, onRetry, onTagSchema }) {
+  const [selectedPhase, setSelectedPhase] = useState(null)
+
+  if (!report) {
+    return null
+  }
+
+  const { phases = [], status, file } = report
+
+  // Separate hard gates (phases 1-2) from findings (phases 3-7)
+  const hardGates = phases.filter(p => p.phase <= 2)
+  const findings = phases.filter(p => p.phase >= 3)
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'PASSED':
+        return '#4caf50'
+      case 'FAILED':
+        return '#f44336'
+      case 'WARNING':
+        return '#ff9800'
+      case 'INFO':
+        return '#2196f3'
+      default:
+        return '#999'
+    }
+  }
+
+  const getStatusIcon = (status) => {
+    switch (status) {
+      case 'PASSED':
+        return '✓'
+      case 'FAILED':
+        return '✗'
+      case 'WARNING':
+        return '⚠'
+      case 'INFO':
+        return 'ℹ'
+      default:
+        return '○'
+    }
+  }
+
+  const overallStatus = status || 'UNKNOWN'
+  const isPassed = overallStatus.includes('PASSED') || overallStatus === 'APPROVED'
+
+  return (
+    <div className="validation-results">
+      <div className="results-header">
+        <div className="file-info">
+          <h2>Validation Report: {file}</h2>
+          <p className={`status-badge ${overallStatus.toLowerCase()}`}>
+            {getStatusIcon(overallStatus)} {overallStatus}
+          </p>
+        </div>
+      </div>
+
+      {/* Hard Gates (Phases 1-2) */}
+      <div className="section">
+        <h3>Hard Gates (Phases 1-2)</h3>
+        <p className="section-description">
+          These checks are required to pass. If any fail, validation stops.
+        </p>
+
+        <div className="phases-grid">
+          {hardGates.length > 0 ? (
+            hardGates.map((phase) => {
+              const { phase: phaseNum, status: phaseStatus, findings: phaseFinding } = phase
+              const failureCount = phaseFinding?.filter(f => f.status === 'FAILED').length || 0
+
+              return (
+                <div
+                  key={phaseNum}
+                  className={`phase-card ${phaseStatus.toLowerCase()}`}
+                  onClick={() => setSelectedPhase(phase)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <div className="phase-header">
+                    <span className="phase-number">Phase {phaseNum}</span>
+                    <span className="phase-status" style={{ color: getStatusColor(phaseStatus) }}>
+                      {getStatusIcon(phaseStatus)} {phaseStatus}
+                    </span>
+                  </div>
+
+                  {failureCount > 0 && (
+                    <div className="phase-summary">
+                      <p>{failureCount} failure{failureCount !== 1 ? 's' : ''}</p>
+                    </div>
+                  )}
+
+                  {phaseFinding && phaseFinding.length > 0 && (
+                    <div className="findings-preview">
+                      {phaseFinding.slice(0, 3).map((finding, idx) => (
+                        <div key={idx} className="finding-item">
+                          <span className="finding-status">
+                            {getStatusIcon(finding.status)}
+                          </span>
+                          <span className="finding-text">
+                            {finding.check_id}: {finding.message}
+                          </span>
+                        </div>
+                      ))}
+                      {phaseFinding.length > 3 && (
+                        <p className="more-findings">
+                          +{phaseFinding.length - 3} more
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )
+            })
+          ) : (
+            <p className="no-data">No phase 1-2 data available</p>
+          )}
+        </div>
+      </div>
+
+      {/* If hard gates failed, show stop message */}
+      {!isPassed && (
+        <div className="error-banner">
+          <h3>Validation Failed</h3>
+          <p>
+            The file did not pass the required checks (Phases 1-2). Please fix the issues
+            above and try again.
+          </p>
+          <button onClick={onRetry} className="btn-retry">
+            Upload New File
+          </button>
+        </div>
+      )}
+
+      {/* Findings (Phases 3-7) - only show if hard gates passed */}
+      {isPassed && findings.length > 0 && (
+        <div className="section">
+          <h3>Findings (Phases 3-7)</h3>
+          <p className="section-description">
+            These are informational and warning findings. They do not block validation.
+          </p>
+
+          <div className="phases-grid">
+            {findings.map((phase) => {
+              const { phase: phaseNum, status: phaseStatus, findings: phaseFinding } = phase
+              const warningCount = phaseFinding?.filter(f => f.status === 'WARNING').length || 0
+              const infoCount = phaseFinding?.filter(f => f.status === 'INFO').length || 0
+
+              return (
+                <div
+                  key={phaseNum}
+                  className={`phase-card ${phaseStatus.toLowerCase()}`}
+                  onClick={() => setSelectedPhase(phase)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <div className="phase-header">
+                    <span className="phase-number">Phase {phaseNum}</span>
+                    <span className="phase-status" style={{ color: getStatusColor(phaseStatus) }}>
+                      {getStatusIcon(phaseStatus)} {phaseStatus}
+                    </span>
+                  </div>
+
+                  <div className="phase-summary">
+                    {warningCount > 0 && <p>⚠ {warningCount} warning{warningCount !== 1 ? 's' : ''}</p>}
+                    {infoCount > 0 && <p>ℹ {infoCount} info item{infoCount !== 1 ? 's' : ''}</p>}
+                    {warningCount === 0 && infoCount === 0 && <p>No findings</p>}
+                  </div>
+
+                  {phaseFinding && phaseFinding.length > 0 && (
+                    <div className="findings-preview">
+                      {phaseFinding.slice(0, 3).map((finding, idx) => (
+                        <div key={idx} className="finding-item">
+                          <span className="finding-status">
+                            {getStatusIcon(finding.status)}
+                          </span>
+                          <span className="finding-text">
+                            {finding.check_id}: {finding.message}
+                          </span>
+                        </div>
+                      ))}
+                      {phaseFinding.length > 3 && (
+                        <p className="more-findings">
+                          +{phaseFinding.length - 3} more
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Success message and next steps */}
+      {isPassed && (
+        <div className="success-banner">
+          <h3>Validation Passed ✓</h3>
+          <p>Your file passed all required checks. You can now tag it with a schema.</p>
+        </div>
+      )}
+
+      {/* Detail modal */}
+      {selectedPhase && (
+        <ResultsDetail
+          phase={selectedPhase}
+          onClose={() => setSelectedPhase(null)}
+        />
+      )}
+
+      {/* Action buttons */}
+      {isPassed && (
+        <div className="action-buttons">
+          <button onClick={() => onTagSchema(report)} className="btn-primary">
+            Next: Tag Schema
+          </button>
+          <button onClick={onRetry} className="btn-secondary">
+            Upload Another File
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+pnpm-debug.log*
+
+# Production
+dist/
+dist-ssr/
+*.local
+
+# Editor
+.DS_Store
+.env.local
+.env.*.local
