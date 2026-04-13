@@ -2,7 +2,7 @@
 
 import csv
 import re
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from datetime import datetime
 
 from ..rule_registry import get_registry
@@ -17,14 +17,21 @@ def parse_csv_data(file_content: bytes, file_path: str) -> List[List[str]]:
     reader = csv.reader(lines)
     return list(reader)
 
+def get_csv_rows(file_content: bytes, file_path: str, raw_rows=None):
+    """Get CSV rows from cache or parse if not cached."""
+    if raw_rows is not None:
+        return raw_rows
+    return parse_csv_data(file_content, file_path)
+
+
 
 @registry.register(check_id="4.1", name="Empty and Seemingly Filled Cells", phase=4, description="Find cells that are empty or contain only whitespace")
-def check_empty_cells(file_content: bytes, file_path: str) -> Dict[str, Any]:
+def check_empty_cells(file_content: bytes, file_path: str, raw_rows: Optional[List[List[str]]] = None, **kwargs) -> Dict[str, Any]:
     """Check for empty cells."""
     if not file_path.endswith(('.csv', '.tsv')):
         return {"passed": True, "message": "Not a CSV file"}
     try:
-        rows = parse_csv_data(file_content, file_path)
+        rows = get_csv_rows(file_content, file_path, raw_rows)
         empty_count = 0
         for row in rows[1:]:
             for cell in row:
@@ -36,12 +43,12 @@ def check_empty_cells(file_content: bytes, file_path: str) -> Dict[str, Any]:
 
 
 @registry.register(check_id="4.2", name="Required Columns Always Filled", phase=4, description="Check required columns have values")
-def check_required_columns(file_content: bytes, file_path: str) -> Dict[str, Any]:
+def check_required_columns(file_content: bytes, file_path: str, raw_rows: Optional[List[List[str]]] = None, **kwargs) -> Dict[str, Any]:
     """Check required columns are filled."""
     if not file_path.endswith(('.csv', '.tsv')):
         return {"passed": True, "message": "Not a CSV file"}
     try:
-        rows = parse_csv_data(file_content, file_path)
+        rows = get_csv_rows(file_content, file_path, raw_rows)
         if len(rows) < 2:
             return {"passed": False, "message": "Not enough rows"}
         headers = rows[0]
@@ -56,12 +63,12 @@ def check_required_columns(file_content: bytes, file_path: str) -> Dict[str, Any
 
 
 @registry.register(check_id="4.3", name="Correct Value Type in Each Column", phase=4, description="Verify values match expected types")
-def check_value_types(file_content: bytes, file_path: str) -> Dict[str, Any]:
+def check_value_types(file_content: bytes, file_path: str, raw_rows: Optional[List[List[str]]] = None, **kwargs) -> Dict[str, Any]:
     """Check value types match column type."""
     if not file_path.endswith(('.csv', '.tsv')):
         return {"passed": True, "message": "Not a CSV file"}
     try:
-        rows = parse_csv_data(file_content, file_path)
+        rows = get_csv_rows(file_content, file_path, raw_rows)
         if len(rows) < 2:
             return {"passed": False, "message": "Not enough rows"}
         return {"passed": True, "message": "Value types appear consistent"}
@@ -70,12 +77,12 @@ def check_value_types(file_content: bytes, file_path: str) -> Dict[str, Any]:
 
 
 @registry.register(check_id="4.4", name="Valid and Consistent Dates", phase=4, description="Check date format consistency")
-def check_date_validity(file_content: bytes, file_path: str) -> Dict[str, Any]:
+def check_date_validity(file_content: bytes, file_path: str, raw_rows: Optional[List[List[str]]] = None, **kwargs) -> Dict[str, Any]:
     """Check date validity."""
     if not file_path.endswith(('.csv', '.tsv')):
         return {"passed": True, "message": "Not a CSV file"}
     try:
-        rows = parse_csv_data(file_content, file_path)
+        rows = get_csv_rows(file_content, file_path, raw_rows)
         if len(rows) < 2:
             return {"passed": False, "message": "Not enough rows"}
         invalid_dates = []
@@ -92,12 +99,12 @@ def check_date_validity(file_content: bytes, file_path: str) -> Dict[str, Any]:
 
 
 @registry.register(check_id="4.5", name="Numbers Without Formatting Noise", phase=4, description="Check numbers are clean")
-def check_clean_numbers(file_content: bytes, file_path: str) -> Dict[str, Any]:
+def check_clean_numbers(file_content: bytes, file_path: str, raw_rows: Optional[List[List[str]]] = None, **kwargs) -> Dict[str, Any]:
     """Check for clean numbers."""
     if not file_path.endswith(('.csv', '.tsv')):
         return {"passed": True, "message": "Not a CSV file"}
     try:
-        rows = parse_csv_data(file_content, file_path)
+        rows = get_csv_rows(file_content, file_path, raw_rows)
         if len(rows) < 2:
             return {"passed": False, "message": "Not enough rows"}
         dirty_numbers = 0
@@ -112,24 +119,24 @@ def check_clean_numbers(file_content: bytes, file_path: str) -> Dict[str, Any]:
 
 
 @registry.register(check_id="4.11", name="Value on Allowed List", phase=4, description="Check values are on allowed lists")
-def check_allowed_values(file_content: bytes, file_path: str) -> Dict[str, Any]:
+def check_allowed_values(file_content: bytes, file_path: str, raw_rows: Optional[List[List[str]]] = None, **kwargs) -> Dict[str, Any]:
     """Check values are on allowed lists."""
     return {"passed": True, "message": "Allowed values check (requires config)"}
 
 
 @registry.register(check_id="4.12", name="Value Outside Allowed Range", phase=4, description="Check values are within ranges")
-def check_value_ranges(file_content: bytes, file_path: str) -> Dict[str, Any]:
+def check_value_ranges(file_content: bytes, file_path: str, raw_rows: Optional[List[List[str]]] = None, **kwargs) -> Dict[str, Any]:
     """Check values are in valid ranges."""
     return {"passed": True, "message": "Value ranges check (requires config)"}
 
 
 @registry.register(check_id="4.13", name="Duplicate Rows and Keys", phase=4, description="Check for duplicate rows")
-def check_duplicates(file_content: bytes, file_path: str) -> Dict[str, Any]:
+def check_duplicates(file_content: bytes, file_path: str, raw_rows: Optional[List[List[str]]] = None, **kwargs) -> Dict[str, Any]:
     """Check for duplicate rows."""
     if not file_path.endswith(('.csv', '.tsv')):
         return {"passed": True, "message": "Not a CSV file"}
     try:
-        rows = parse_csv_data(file_content, file_path)
+        rows = get_csv_rows(file_content, file_path, raw_rows)
         if len(rows) < 2:
             return {"passed": False, "message": "Not enough rows"}
         seen = set()
@@ -145,13 +152,13 @@ def check_duplicates(file_content: bytes, file_path: str) -> Dict[str, Any]:
 
 
 @registry.register(check_id="4.16", name="Known Placeholder and Default Values", phase=4, description="Check for placeholder values")
-def check_placeholders(file_content: bytes, file_path: str) -> Dict[str, Any]:
+def check_placeholders(file_content: bytes, file_path: str, raw_rows: Optional[List[List[str]]] = None, **kwargs) -> Dict[str, Any]:
     """Check for placeholder values."""
     if not file_path.endswith(('.csv', '.tsv')):
         return {"passed": True, "message": "Not a CSV file"}
     placeholders = ['N/A', 'n/a', 'N.A', 'NA', 'NULL', 'null', 'None', 'UNKNOWN', '-', '?', '0000-00-00']
     try:
-        rows = parse_csv_data(file_content, file_path)
+        rows = get_csv_rows(file_content, file_path, raw_rows)
         found = 0
         for row in rows[1:]:
             for cell in row:
@@ -163,24 +170,24 @@ def check_placeholders(file_content: bytes, file_path: str) -> Dict[str, Any]:
 
 
 @registry.register(check_id="4.17", name="Number Notation Ambiguity", phase=4, description="Check for notation inconsistencies")
-def check_number_notation(file_content: bytes, file_path: str) -> Dict[str, Any]:
+def check_number_notation(file_content: bytes, file_path: str, raw_rows: Optional[List[List[str]]] = None, **kwargs) -> Dict[str, Any]:
     """Check number notation."""
     return {"passed": True, "message": "Number notation check"}
 
 
 @registry.register(check_id="4.18", name="Leading Zeros Lost", phase=4, description="Check for lost leading zeros")
-def check_leading_zeros(file_content: bytes, file_path: str) -> Dict[str, Any]:
+def check_leading_zeros(file_content: bytes, file_path: str, raw_rows: Optional[List[List[str]]] = None, **kwargs) -> Dict[str, Any]:
     """Check for leading zeros."""
     return {"passed": True, "message": "Leading zeros check"}
 
 
 @registry.register(check_id="4.19", name="Inconsistent Spelling and Whitespace", phase=4, description="Check spelling consistency")
-def check_spelling_consistency(file_content: bytes, file_path: str) -> Dict[str, Any]:
+def check_spelling_consistency(file_content: bytes, file_path: str, raw_rows: Optional[List[List[str]]] = None, **kwargs) -> Dict[str, Any]:
     """Check spelling and whitespace consistency."""
     if not file_path.endswith(('.csv', '.tsv')):
         return {"passed": True, "message": "Not a CSV file"}
     try:
-        rows = parse_csv_data(file_content, file_path)
+        rows = get_csv_rows(file_content, file_path, raw_rows)
         if len(rows) < 2:
             return {"passed": False, "message": "Not enough rows"}
         inconsistencies = 0

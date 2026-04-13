@@ -32,7 +32,7 @@ registry = get_registry()
     phase=2,
     description="Does the first row have column names? Are they non-empty and unique?"
 )
-def validate_column_headers_valid(df: pd.DataFrame, headers: Optional[list] = None) -> Dict[str, Any]:
+def validate_column_headers_valid(df: pd.DataFrame, headers: Optional[list] = None, **kwargs) -> Dict[str, Any]:
     """Check if column headers are valid, non-empty, and unique."""
     if headers is None:
         headers = df.columns.tolist()
@@ -77,7 +77,7 @@ def validate_column_headers_valid(df: pd.DataFrame, headers: Optional[list] = No
     phase=2,
     description="Does every row have the same number of columns as the header?"
 )
-def validate_consistent_column_count(df: pd.DataFrame) -> Dict[str, Any]:
+def validate_consistent_column_count(df: pd.DataFrame, **kwargs) -> Dict[str, Any]:
     """Check if all rows have consistent number of columns."""
     if len(df) == 0:
         return {
@@ -121,7 +121,7 @@ def validate_consistent_column_count(df: pd.DataFrame) -> Dict[str, Any]:
     phase=2,
     description="Are there completely empty rows or columns?"
 )
-def validate_empty_rows_and_columns(df: pd.DataFrame) -> Dict[str, Any]:
+def validate_empty_rows_and_columns(df: pd.DataFrame, **kwargs) -> Dict[str, Any]:
     """Check for completely empty rows and columns."""
     empty_rows = df[df.isna().all(axis=1)].index.tolist()
     empty_cols = [col for col in df.columns if df[col].isna().all()]
@@ -158,7 +158,7 @@ def validate_empty_rows_and_columns(df: pd.DataFrame) -> Dict[str, Any]:
     phase=2,
     description="Total number of rows and columns as basic information."
 )
-def validate_file_dimensions(df: pd.DataFrame) -> Dict[str, Any]:
+def validate_file_dimensions(df: pd.DataFrame, **kwargs) -> Dict[str, Any]:
     """Report file dimensions."""
     rows = len(df)
     cols = len(df.columns)
@@ -177,7 +177,7 @@ def validate_file_dimensions(df: pd.DataFrame) -> Dict[str, Any]:
     phase=2,
     description="How many sheets are present? All non-empty sheets are validated."
 )
-def validate_sheets_validated(file_path: Union[str, Path]) -> Dict[str, Any]:
+def validate_sheets_validated(file_path: Union[str, Path], **kwargs) -> Dict[str, Any]:
     """Check Excel/ODS sheets."""
     file_path = Path(file_path)
 
@@ -230,7 +230,7 @@ def validate_sheets_validated(file_path: Union[str, Path]) -> Dict[str, Any]:
     phase=2,
     description="Are there hidden rows or columns?"
 )
-def validate_hidden_rows_and_columns(file_path: Union[str, Path]) -> Dict[str, Any]:
+def validate_hidden_rows_and_columns(file_path: Union[str, Path], **kwargs) -> Dict[str, Any]:
     """Check for hidden rows and columns in Excel files."""
     file_path = Path(file_path)
 
@@ -291,7 +291,7 @@ def validate_hidden_rows_and_columns(file_path: Union[str, Path]) -> Dict[str, A
     phase=2,
     description="Do all objects in an array have the same keys?"
 )
-def validate_consistent_array_structure(file_path: Union[str, Path]) -> Dict[str, Any]:
+def validate_consistent_array_structure(file_path: Union[str, Path], **kwargs) -> Dict[str, Any]:
     """Check JSON array structure consistency."""
     file_path = Path(file_path)
 
@@ -363,7 +363,7 @@ def validate_consistent_array_structure(file_path: Union[str, Path]) -> Dict[str
     phase=2,
     description="Do objects contain duplicate key names?"
 )
-def validate_no_duplicate_key_names(file_path: Union[str, Path]) -> Dict[str, Any]:
+def validate_no_duplicate_key_names(file_path: Union[str, Path], **kwargs) -> Dict[str, Any]:
     """Check for duplicate key names in JSON objects."""
     file_path = Path(file_path)
 
@@ -422,7 +422,7 @@ def validate_no_duplicate_key_names(file_path: Union[str, Path]) -> Dict[str, An
     description="How deeply is the structure nested?"
 )
 def validate_nesting_depth_acceptable(
-    file_path: Union[str, Path], max_depth: int = 3
+    file_path: Union[str, Path], max_depth: int = 3, **kwargs
 ) -> Dict[str, Any]:
     """Check if nesting depth is acceptable."""
     file_path = Path(file_path)
@@ -489,7 +489,7 @@ def validate_nesting_depth_acceptable(
     phase=2,
     description="Are there merged cells? Which cells and ranges?"
 )
-def validate_no_merged_cells(file_path: Union[str, Path]) -> Dict[str, Any]:
+def validate_no_merged_cells(file_path: Union[str, Path], **kwargs) -> Dict[str, Any]:
     """Check for merged cells in Excel files."""
     file_path = Path(file_path)
 
@@ -542,7 +542,7 @@ def validate_no_merged_cells(file_path: Union[str, Path]) -> Dict[str, Any]:
     phase=2,
     description="Does the file contain cells with formulas instead of values?"
 )
-def validate_no_formulas_in_cells(file_path: Union[str, Path]) -> Dict[str, Any]:
+def validate_no_formulas_in_cells(file_path: Union[str, Path], **kwargs) -> Dict[str, Any]:
     """Check for formulas in Excel cells."""
     file_path = Path(file_path)
 
@@ -604,7 +604,7 @@ def validate_no_formulas_in_cells(file_path: Union[str, Path]) -> Dict[str, Any]
     phase=2,
     description="Does the header row appear multiple times in the file?"
 )
-def validate_no_repeated_header_rows(df: pd.DataFrame) -> Dict[str, Any]:
+def validate_no_repeated_header_rows(df: pd.DataFrame, **kwargs) -> Dict[str, Any]:
     """Check for repeated header rows in data."""
     if len(df) < 2:
         return {
@@ -643,7 +643,7 @@ def validate_no_repeated_header_rows(df: pd.DataFrame) -> Dict[str, Any]:
     phase=2,
     description="Meta-check: combination of formulas, hidden rows/columns, merged cells, inconsistent formatting."
 )
-def validate_no_signs_of_manual_editing(file_path: Union[str, Path]) -> Dict[str, Any]:
+def validate_no_signs_of_manual_editing(file_path: Union[str, Path], **kwargs) -> Dict[str, Any]:
     """Check for signs of manual editing."""
     file_path = Path(file_path)
 

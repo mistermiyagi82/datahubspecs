@@ -3,11 +3,14 @@
 import asyncio
 import hashlib
 import json
+import os
+from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, File, UploadFile, Depends, HTTPException, Form
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 import uvicorn
 
@@ -16,7 +19,7 @@ from .database import init_db, get_db, SessionLocal
 from .engine import ValidationEngine
 from .schema_registry import SchemaRegistry
 # Import validators to trigger auto-registration
-from . import validators_example  # noqa: F401
+from . import validators  # noqa: F401
 
 
 # Initialize FastAPI app
@@ -26,14 +29,43 @@ app = FastAPI(
     version="0.1.0",
 )
 
+# Configure maximum upload size (5GB)
+from starlette.middleware.base import BaseHTTPMiddleware
+
+class MaxUploadSizeMiddleware(BaseHTTPMiddleware):
+    def __init__(self, app, max_upload_size: int):
+        super().__init__(app)
+        self.max_upload_size = max_upload_size
+
+    async def dispatch(self, request, call_next):
+        if request.method == 'POST':
+            if 'content-length' in request.headers:
+                content_length = int(request.headers['content-length'])
+                if content_length > self.max_upload_size:
+                    return JSONResponse(
+                        status_code=413,
+                        content={'error': f'File too large. Maximum size is {self.max_upload_size / (1024**3):.1f}GB'}
+                    )
+        return await call_next(request)
+
+app.add_middleware(MaxUploadSizeMiddleware, max_upload_size=MAX_FILE_SIZE)
+
 # Configure CORS for frontend access
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:5173", "http://127.0.0.1:3000"],
+    allow_origins=["http://localhost:3000", "http://localhost:5173", "http://127.0.0.1:3000", "*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Configure static files serving
+STATIC_DIR = Path(__file__).parent / "static"
+if STATIC_DIR.exists():
+    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
+else:
+    # Development mode without built frontend
+    print("Frontend static files not found. Running in API-only mode.")
 
 
 @app.on_event("startup")
@@ -375,4 +407,6 @@ if __name__ == "__main__":
         port=SERVER_PORT,
         reload=DEBUG,
         timeout_keep_alive=REQUEST_TIMEOUT,
+        limit_concurrency=1000,
+        limit_max_requests=10000,
     )

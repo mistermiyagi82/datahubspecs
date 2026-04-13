@@ -2,6 +2,8 @@
 
 import json
 import hashlib
+import tempfile
+import os
 from datetime import datetime
 from typing import Dict, Any, List, Optional
 import io
@@ -64,45 +66,70 @@ class ValidationEngine:
                 phases={},
             )
 
+        # Save file to temporary location for validators that need file_path
+        temp_file = None
+        file_path = None
+        try:
+            # Create temporary file with original filename extension
+            _, ext = os.path.splitext(file_name)
+            temp_file = tempfile.NamedTemporaryFile(suffix=ext, delete=False)
+            temp_file.write(file_content)
+            temp_file.close()
+            file_path = temp_file.name
+        except Exception as e:
+            print(f"Warning: Could not create temp file: {e}")
+
         # Run through phases
         phases_report = {}
         overall_status = "valid"
 
-        for phase_num in range(1, 8):
-            phase_result = self._run_phase(phase_num, df, file_hash, file_name)
-            phases_report[phase_num] = phase_result
+        # Pre-compute cached data to avoid redundant parsing
+        cached_data = self._prepare_cached_data(df, file_content, file_name, file_path)
 
-            # Hard gates: Phases 1-2 failures cause immediate invalid status
-            if phase_num <= 2:
-                if phase_result.get("status") in ["error", "warning"]:
-                    # Check if any check actually failed
-                    has_failure = any(
-                        not check.get("passed", True)
-                        for check in phase_result.get("checks", [])
-                    )
+        try:
+            for phase_num in range(1, 8):
+                phase_result = self._run_phase(phase_num, df, file_hash, file_name, file_content, file_path, cached_data)
+                phases_report[phase_num] = phase_result
+
+                # Check for failures
+                has_failure = any(
+                    not check.get("passed", True)
+                    for check in phase_result.get("checks", [])
+                )
+
+                # Hard gates: Phases 1-2 failures cause immediate invalid status and STOP
+                if phase_num <= 2:
                     if has_failure:
                         overall_status = "invalid"
-            # Soft gates: Phases 3-7 failures only cause warnings
-            elif phase_result.get("status") in ["error", "warning"]:
-                if overall_status != "invalid":
-                    overall_status = "warnings"
+                        break  # STOP validation immediately on hard gate failure
+                # Soft gates: Phases 3-7 failures only cause warnings
+                else:
+                    if has_failure and overall_status != "invalid":
+                        overall_status = "warnings"
 
-        # Create final report
-        report = self._create_report(
-            file_hash=file_hash,
-            file_name=file_name,
-            status=overall_status,
-            phases=phases_report,
-            row_count=len(df),
-            column_count=len(df.columns),
-            columns=list(df.columns),
-        )
+            # Create final report
+            report = self._create_report(
+                file_hash=file_hash,
+                file_name=file_name,
+                status=overall_status,
+                phases=phases_report,
+                row_count=len(df),
+                column_count=len(df.columns),
+                columns=list(df.columns),
+            )
 
-        # Store in database
-        if self.db:
-            self._store_result(file_hash, file_name, overall_status, report)
+            # Store in database
+            if self.db:
+                self._store_result(file_hash, file_name, overall_status, report)
 
-        return report
+            return report
+        finally:
+            # Clean up temporary file
+            if file_path and os.path.exists(file_path):
+                try:
+                    os.unlink(file_path)
+                except Exception as e:
+                    print(f"Warning: Could not delete temp file {file_path}: {e}")
 
     def validate_file_streaming(
         self,
@@ -122,10 +149,29 @@ class ValidationEngine:
         # Compute file hash
         file_hash = hashlib.sha256(file_content).hexdigest()
 
+        # Save file to temporary location for validators that need file_path
+        temp_file = None
+        file_path = None
+        try:
+            # Create temporary file with original filename extension
+            _, ext = os.path.splitext(file_name)
+            temp_file = tempfile.NamedTemporaryFile(suffix=ext, delete=False)
+            temp_file.write(file_content)
+            temp_file.close()
+            file_path = temp_file.name
+        except Exception as e:
+            print(f"Warning: Could not create temp file: {e}")
+
         # Parse CSV with auto-detected delimiter
         try:
             df = self._parse_csv_with_delimiter_detection(file_content)
         except Exception as e:
+            # Clean up temp file on error
+            if file_path and os.path.exists(file_path):
+                try:
+                    os.unlink(file_path)
+                except:
+                    pass
             # Yield error for first phase
             yield (1, {
                 "phase": 1,
@@ -141,39 +187,54 @@ class ValidationEngine:
         phases_report = {}
         overall_status = "valid"
 
-        for phase_num in range(1, 8):
-            phase_result = self._run_phase(phase_num, df, file_hash, file_name)
-            phases_report[phase_num] = phase_result
+        # Pre-compute cached data to avoid redundant parsing
+        cached_data = self._prepare_cached_data(df, file_content, file_name, file_path)
 
-            # Hard gates: Phases 1-2 failures cause immediate invalid status
-            if phase_num <= 2:
-                if phase_result.get("status") in ["error", "fail"]:
-                    has_failure = any(
-                        not check.get("passed", True)
-                        for check in phase_result.get("checks", [])
-                    )
+        try:
+            for phase_num in range(1, 8):
+                phase_result = self._run_phase(phase_num, df, file_hash, file_name, file_content, file_path, cached_data)
+                phases_report[phase_num] = phase_result
+
+                # Check for failures
+                has_failure = any(
+                    not check.get("passed", True)
+                    for check in phase_result.get("checks", [])
+                )
+
+                # Hard gates: Phases 1-2 failures cause immediate invalid status and STOP
+                if phase_num <= 2:
                     if has_failure:
                         overall_status = "invalid"
-            # Soft gates: Phases 3-7 failures only cause warnings
-            elif phase_result.get("status") in ["error", "fail"]:
-                if overall_status != "invalid":
-                    overall_status = "warnings"
+                        # Yield this phase's result before stopping
+                        yield (phase_num, phase_result)
+                        break  # STOP validation immediately on hard gate failure
+                # Soft gates: Phases 3-7 failures only cause warnings
+                else:
+                    if has_failure and overall_status != "invalid":
+                        overall_status = "warnings"
 
-            # Yield this phase's result
-            yield (phase_num, phase_result)
+                # Yield this phase's result
+                yield (phase_num, phase_result)
 
-        # Store in database
-        if self.db:
-            report = self._create_report(
-                file_hash=file_hash,
-                file_name=file_name,
-                status=overall_status,
-                phases=phases_report,
-                row_count=len(df),
-                column_count=len(df.columns),
-                columns=list(df.columns),
-            )
-            self._store_result(file_hash, file_name, overall_status, report)
+            # Store in database after all phases complete
+            if self.db:
+                report = self._create_report(
+                    file_hash=file_hash,
+                    file_name=file_name,
+                    status=overall_status,
+                    phases=phases_report,
+                    row_count=len(df),
+                    column_count=len(df.columns),
+                    columns=list(df.columns),
+                )
+                self._store_result(file_hash, file_name, overall_status, report)
+        finally:
+            # Clean up temporary file
+            if file_path and os.path.exists(file_path):
+                try:
+                    os.unlink(file_path)
+                except Exception as e:
+                    print(f"Warning: Could not delete temp file {file_path}: {e}")
 
     def _run_phase(
         self,
@@ -181,6 +242,9 @@ class ValidationEngine:
         df: pd.DataFrame,
         file_hash: str,
         file_name: str,
+        file_content: bytes,
+        file_path: Optional[str] = None,
+        cached_data: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Run a single phase with mock results."""
         phase_name = PHASES.get(phase_num, {}).get("name", f"Phase {phase_num}")
@@ -192,13 +256,24 @@ class ValidationEngine:
         if not rules:
             return self._generate_mock_phase(phase_num, phase_name)
 
+        # Default to empty cached data if not provided
+        if cached_data is None:
+            cached_data = {}
+
         # Execute registered rules
         checks = []
         phase_status = "pass"
 
         for rule in rules:
             try:
-                result = rule.validator_func(df=df)
+                result = rule.validator_func(
+                    df=df,
+                    file_content=file_content,
+                    file_name=file_name,
+                    file_hash=file_hash,
+                    file_path=file_path,
+                    **cached_data,  # Pass cached data (raw_rows, workbook, etc.)
+                )
                 checks.append({
                     "check_id": rule.check_id,
                     "name": rule.name,
@@ -263,6 +338,41 @@ class ValidationEngine:
         else:
             # Fallback to default comma
             return pd.read_csv(io.BytesIO(file_content))
+
+    def _prepare_cached_data(
+        self,
+        df: pd.DataFrame,
+        file_content: bytes,
+        file_name: str,
+        file_path: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Pre-compute cached data to avoid redundant parsing in validators.
+
+        This method is called once per validation run and caches:
+        - raw_rows: Parsed CSV rows (for validators that need direct row access)
+
+        This dramatically improves performance by avoiding:
+        - Multiple CSV parsing operations (7 in phase 3 alone)
+        """
+        cached_data = {}
+
+        # Cache raw CSV rows for phase 3-7 validators (P0 optimization)
+        try:
+            text = file_content.decode('utf-8', errors='ignore')
+            lines = [line for line in text.strip().split('\n') if line.strip()]
+
+            # Parse CSV rows
+            import csv
+            reader = csv.reader(lines)
+            raw_rows = list(reader)
+
+            cached_data['raw_rows'] = raw_rows
+        except Exception as e:
+            # If parsing fails, validators will handle their own parsing
+            print(f"Warning: Could not pre-parse CSV rows: {e}")
+
+        return cached_data
 
     def _generate_mock_phase(self, phase_num: int, phase_name: str) -> Dict[str, Any]:
         """Generate mock results for a phase (used when no rules registered)."""

@@ -270,7 +270,7 @@ def validate_structural_integrity(
     check_id="1.7",
     name="File Size Check",
     phase=1,
-    description="Is file size within limits (≤ 50MB)?"
+    description="Is file size within limits (≤ 5GB)?"
 )
 def validate_file_size(
     file_content: bytes = None,
@@ -286,12 +286,12 @@ def validate_file_size(
 
     size_bytes = len(file_content)
     size_mb = size_bytes / (1024 * 1024)
-    max_size_mb = 50
+    max_size_mb = 5 * 1024  # 5GB in MB
 
     if size_mb > max_size_mb:
         return {
             "passed": False,
-            "message": f"File too large: {size_mb:.2f}MB (max {max_size_mb}MB)",
+            "message": f"File too large: {size_mb:.2f}MB (max {max_size_mb:.0f}MB)",
             "details": {"size_bytes": size_bytes, "size_mb": size_mb, "max_size_mb": max_size_mb},
         }
 

@@ -71,6 +71,29 @@
   font-weight: 500;
 }
 
+/* Progress header with bar on the right */
+.progress-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 12px;
+}
+
+.progress-header h2 {
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+.progress-bar-compact {
+  flex: 1;
+  height: 8px;
+  background-color: #e0e0e0;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+  min-width: 200px;
+}
+
 /* Step counter */
 .step-counter {
   margin-bottom: 40px;
@@ -78,9 +101,9 @@
 
 .step {
   display: block;
-  font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 32px;
   color: #0066cc;
 }
 
@@ -331,8 +354,8 @@
 
 .phase-card .phase-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 12px;
 }
 
@@ -340,6 +363,18 @@
   font-weight: 600;
   color: #333;
   font-size: 14px;
+  flex: 1;
+}
+
+.phase-card .phase-check-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.phase-card .phase-check-count.skeleton-text {
+  min-width: 40px;
 }
 
 .phase-card .phase-status {
@@ -348,6 +383,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
 }
 
 .phase-card .phase-status {
@@ -416,7 +452,7 @@
 
 /* Check previews in phase cards */
 .findings-preview {
-  margin-top: 12px;
+  margin-top: 0;
   padding-top: 12px;
   border-top: 1px solid rgba(0, 0, 0, 0.08);
 }
@@ -437,18 +473,15 @@
   font-weight: 600;
   min-width: 16px;
   text-align: center;
+  color: #666;
 }
 
-.phase-card.pass .finding-status {
+.finding-item.passed .finding-status {
   color: #2e7d32;
 }
 
-.phase-card.warning .finding-status {
+.finding-item.failed .finding-status {
   color: #e65100;
-}
-
-.phase-card.failed .finding-status {
-  color: #c62828;
 }
 
 .finding-text {
@@ -457,8 +490,16 @@
   color: #555;
 }
 
+.finding-item.passed .finding-text {
+  color: #2e7d32;
+}
+
+.finding-item.failed .finding-text {
+  color: #e65100;
+}
+
 .finding-text strong {
-  color: #333;
+  color: inherit;
   font-weight: 600;
 }
 
@@ -676,27 +717,10 @@
   animation: skeletonPulse 2s ease-in-out infinite;
 }
 
-/* Skeleton container sections */
-.skeleton-header,
-.skeleton-summary {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 12px;
-}
+/* Skeleton utility classes - apply shimmer effects to actual semantic elements */
 
-.skeleton-header {
-  align-items: center;
-}
-
-.skeleton-findings {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* Skeleton shimmer elements (badge and line only, not phase-num) */
-.skeleton-badge,
-.skeleton-line {
+/* Text shimmer class - for phase-number and finding-text */
+.skeleton-text {
   background: linear-gradient(
     90deg,
     #f0f0f0 0%,
@@ -708,37 +732,63 @@
   background-size: 200% 100%;
   border-radius: 4px;
   animation: shimmer 2s infinite;
+  color: transparent;
+  min-height: 18px;
+  display: inline-block;
 }
 
-/* Skeleton phase-num displays text only, no shimmer */
-.skeleton-phase-num {
-  width: 90px;
-  height: 18px;
-  flex-shrink: 0;
-  font-weight: 600;
-  font-size: 14px;
-  color: #333;
+/* Icon shimmer class - for finding-status and check-status */
+.skeleton-icon {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 0%,
+    #e8e8e8 25%,
+    #f0f0f0 50%,
+    #e8e8e8 75%,
+    #f0f0f0 100%
+  );
+  background-size: 200% 100%;
+  border-radius: 4px;
+  animation: shimmer 2s infinite;
+  color: transparent;
+  min-width: 16px;
+  min-height: 16px;
+  display: inline-block;
 }
 
+/* Badge shimmer class - for phase-status */
 .skeleton-badge {
-  width: 70px;
-  height: 18px;
-  margin-left: auto;
-  flex-shrink: 0;
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 0%,
+    #e8e8e8 25%,
+    #f0f0f0 50%,
+    #e8e8e8 75%,
+    #f0f0f0 100%
+  );
+  background-size: 200% 100%;
+  border-radius: 4px;
+  animation: shimmer 2s infinite;
+  color: transparent;
+  min-width: 50px;
+  min-height: 18px;
+  display: inline-block;
 }
 
-.skeleton-line {
-  height: 12px;
-  width: 100%;
-  flex-shrink: 0;
+/* Item container - for finding-item and check-item in skeleton state */
+.skeleton-item {
+  background-color: transparent;
+  opacity: 0.85;
 }
 
-.skeleton-line.short {
-  width: 35%;
+/* List container - for findings-preview in skeleton state */
+.skeleton-list {
+  opacity: 0.85;
 }
 
-.skeleton-line.medium {
-  width: 65%;
+/* Shorter text variant - for phase-summary and more-findings */
+.skeleton-text-short {
+  width: 60%;
 }
 
 /* Shimmer animation */

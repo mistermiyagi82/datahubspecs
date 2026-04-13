@@ -1,7 +1,7 @@
 """Phase 7 — AI/Semantic validators (2 checks)"""
 
 import csv
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 from ..rule_registry import get_registry
 
@@ -15,14 +15,21 @@ def parse_csv_data(file_content: bytes, file_path: str) -> List[List[str]]:
     reader = csv.reader(lines)
     return list(reader)
 
+def get_csv_rows(file_content: bytes, file_path: str, raw_rows=None):
+    """Get CSV rows from cache or parse if not cached."""
+    if raw_rows is not None:
+        return raw_rows
+    return parse_csv_data(file_content, file_path)
+
+
 
 @registry.register(check_id="7.1", name="Semantic Column Interpretation", phase=7, description="Interpret column semantics")
-def check_semantic_interpretation(file_content: bytes, file_path: str) -> Dict[str, Any]:
+def check_semantic_interpretation(file_content: bytes, file_path: str, raw_rows: Optional[List[List[str]]] = None, **kwargs) -> Dict[str, Any]:
     """Check semantic interpretation of columns."""
     if not file_path.endswith(('.csv', '.tsv')):
         return {"passed": True, "message": "Not a CSV file"}
     try:
-        rows = parse_csv_data(file_content, file_path)
+        rows = get_csv_rows(file_content, file_path, raw_rows)
         if len(rows) < 1:
             return {"passed": False, "message": "No data"}
         headers = rows[0]
@@ -32,12 +39,12 @@ def check_semantic_interpretation(file_content: bytes, file_path: str) -> Dict[s
 
 
 @registry.register(check_id="7.5", name="Data Quality Score", phase=7, description="Calculate overall data quality score")
-def check_quality_score(file_content: bytes, file_path: str) -> Dict[str, Any]:
+def check_quality_score(file_content: bytes, file_path: str, raw_rows: Optional[List[List[str]]] = None, **kwargs) -> Dict[str, Any]:
     """Calculate data quality score."""
     if not file_path.endswith(('.csv', '.tsv')):
         return {"passed": True, "message": "Not a CSV file", "details": {"quality_score": 85}}
     try:
-        rows = parse_csv_data(file_content, file_path)
+        rows = get_csv_rows(file_content, file_path, raw_rows)
         if len(rows) < 2:
             return {"passed": True, "message": "Quality score: 50%", "details": {"quality_score": 50}}
         # Simple quality heuristic

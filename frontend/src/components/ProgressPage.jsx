@@ -4,6 +4,17 @@ import PhaseCard from './PhaseCard'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
+// Phase title mapping for descriptive display
+const PHASE_TITLES = {
+  1: 'Bestandscontrole',
+  2: 'Structuurherkenning',
+  3: 'Beschrijvende statistieken',
+  4: 'Inhoudsvalidatie',
+  5: 'Consistentiecontroles',
+  6: 'Data Quality',
+  7: 'Metadata'
+}
+
 export default function ProgressPage({ file, fileName, onValidationComplete, onError }) {
   const [stepCount, setStepCount] = useState(0)
   const [totalSteps, setTotalSteps] = useState(45)
@@ -202,18 +213,17 @@ export default function ProgressPage({ file, fileName, onValidationComplete, onE
       <div className="progress-container">
         {/* Progress section - fades out when complete */}
         <div className={`progress-section ${isComplete ? 'fade-out' : ''}`}>
-          <h2>Validating File</h2>
-          <p className="file-name">{fileName}</p>
-
-          <div className="step-counter">
-            <span className="step">Step {stepCount} of {totalSteps}</span>
-            <div className="progress-bar">
+          <div className="progress-header">
+            <h2>Validating File</h2>
+            <div className="progress-bar-compact">
               <div
                 className="progress-fill"
                 style={{ width: `${(stepCount / totalSteps) * 100}%` }}
               />
             </div>
           </div>
+          <p className="file-name">{fileName}</p>
+          <p className="step">Step {stepCount} of {totalSteps}</p>
         </div>
 
         {/* Results header - fades in when complete */}
@@ -285,7 +295,7 @@ export default function ProgressPage({ file, fileName, onValidationComplete, onE
           <div className="modal-overlay" onClick={() => setSelectedPhase(null)}>
             <div className="modal-content" onClick={e => e.stopPropagation()}>
               <div className="modal-header">
-                <h2>Phase {selectedPhase.phase} Details</h2>
+                <h2>{PHASE_TITLES[selectedPhase.phase]} Details</h2>
                 <span className={`status-badge ${selectedPhase.status}`}>
                   {getStatusIcon(selectedPhase.status)} {selectedPhase.status.toUpperCase()}
                 </span>
