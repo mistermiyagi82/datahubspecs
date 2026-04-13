@@ -13,7 +13,9 @@ from .config import SERVER_HOST, SERVER_PORT, DEBUG
 from .database import init_db, get_db, SessionLocal
 from .engine import ValidationEngine
 from .schema_registry import SchemaRegistry
-# Import validators to register them
+# Import validators to trigger auto-registration
+from . import validators  # noqa: F401
+# Also import example validators for testing
 from . import validators_example  # noqa: F401
 
 

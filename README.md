@@ -1,333 +1,276 @@
-# DataHub Specs — Part 1 MVP
+# DataPraat — Data Validation Hub (Part 1 MVP)
 
-> **Data validation and schema registry system** with 48 comprehensive validation checks across 7 validation phases.
+A comprehensive data validation system that guarantees data integrity before downstream processing. Validates CSV, Excel, JSON, and XML files against 48 structured validation checks across 7 phases.
 
-## Overview
-
-DataHubSpecs Part 1 is a general-purpose data validation engine that validates CSV, Excel, JSON, and XML files through structured checks, generates detailed reports, and enables schema tagging for recurring dataset tracking.
-
-**Key Features:**
-- 48 MVP validation checks organized in 7 phases (file, structure, statistics, content, consistency, statistical analysis, intelligent analysis)
-- Self-registering validator functions (Function/Rule Registry pattern)
-- Manual schema tagging with version tracking and change detection
-- FastAPI backend with PostgreSQL database
-- React frontend with drag-drop file upload and detailed error drilling
-- Comprehensive validation reports with quality status tagging
-
-## Architecture
-
-```
-datahubspecs/
-├── src/                          # Python backend
-│   ├── config.py                 # Configuration and constants
-│   ├── database.py               # SQLAlchemy models and initialization
-│   ├── engine.py                 # ValidationEngine orchestration
-│   ├── rule_registry.py          # Self-registering validator registry (Gap 7)
-│   ├── schema_registry.py        # Schema storage and version tracking (Gap 3)
-│   ├── server.py                 # FastAPI application and endpoints
-│   ├── validators/               # Validation functions (all 48 checks)
-│   │   ├── phase1.py             # File checks (10 validators)
-│   │   ├── phase2.py             # Structure checks (13 validators)
-│   │   ├── phase3.py             # Statistics (7 validators)
-│   │   ├── phase4.py             # Content validation (12 validators)
-│   │   ├── phase5.py             # Consistency checks (2 validators)
-│   │   ├── phase6.py             # Statistical analysis (2 validators)
-│   │   └── phase7.py             # Intelligent analysis (2 validators)
-│   └── __init__.py
-├── frontend/                     # React frontend
-│   ├── src/
-│   │   ├── App.jsx               # Main app orchestration
-│   │   ├── api.js                # Backend API client
-│   │   ├── components/           # React components
-│   │   │   ├── UploadZone.jsx
-│   │   │   ├── ValidationResults.jsx
-│   │   │   ├── ResultsDetail.jsx
-│   │   │   ├── SchemaTagging.jsx
-│   │   │   └── *.css             # Component styling
-│   │   ├── main.jsx
-│   │   └── index.css
-│   ├── package.json
-│   ├── vite.config.js
-│   └── index.html
-├── pyproject.toml                # Python dependencies
-├── sample_data.csv               # Sample test data
-└── README.md                     # This file
-```
-
-## Installation
+## Quick Start
 
 ### Prerequisites
+
 - Python 3.9+
-- Node.js 16+
-- PostgreSQL 12+ (local or remote)
+- pip or uv
 
-### Backend Setup
+### Installation
+
+1. Clone the repository and install dependencies:
 
 ```bash
-# Create virtual environment
-python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
 pip install -e .
-
-# Set environment variables (optional, defaults provided)
-export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/datahub"
-export SERVER_HOST="0.0.0.0"
-export SERVER_PORT="5000"
-export DEBUG="False"
 ```
 
-### Frontend Setup
+Or with uv:
 
 ```bash
-cd frontend
-npm install
+uv pip install -e .
 ```
 
-## Running the Application
-
-### Start Backend
+2. Initialize the database (optional, for schema tagging):
 
 ```bash
-# Ensure PostgreSQL is running
-# Create database (if not exists):
-# createdb datahub
+python -c "from src.database import init_db; init_db()"
+```
 
-# Run server
+### Running the Backend Server
+
+Start the FastAPI server:
+
+```bash
 python -m src.server
-
-# Server will start on http://localhost:5000
 ```
 
-**API Endpoints:**
-- `POST /validate` — Upload file for validation
-- `POST /schema/tag` — Tag file with schema name
-- `GET /schema/<name>` — Get schema definition and upload history
-- `GET /schemas` — List all registered schemas
-- `GET /health` — Health check
+The server will be available at `http://localhost:5000`
 
-### Start Frontend
+### Health Check
 
 ```bash
-cd frontend
-npm run dev
-
-# Frontend will start on http://localhost:5173
+curl http://localhost:5000/health
 ```
 
-## Usage
+Expected response:
+```json
+{
+  "status": "ok",
+  "service": "datahub-specs",
+  "version": "0.1.0"
+}
+```
 
-### Basic Validation Flow
+## Validation Phases
 
-1. **Upload** — Drag-drop or select a CSV/Excel/JSON/XML file
-2. **Validate** — System runs 48 checks across 7 phases:
-   - Phase 1: File structure and integrity checks (HARD-GATE: stops if any FAIL)
-   - Phase 2: Format and structure validation (HARD-GATE: stops if any FAIL)
-   - Phase 3: Statistical analysis and type detection
-   - Phase 4: Content validation and data quality checks
-   - Phase 5: Cross-field consistency checks
-   - Phase 6: Statistical outlier detection
-   - Phase 7: Intelligent data interpretation
-3. **Review Results** — Examine validation findings with drill-down detail views
-4. **Tag Schema** — Optionally tag file with schema name for future tracking
-5. **Download Report** — Export full validation report as JSON
+The system validates files through 7 phases:
 
-### Schema Tagging Workflow
+| Phase | Name | Type | Behavior |
+|-------|------|------|----------|
+| 1 | Bestandscontrole (File Check) | Hard-gate | Stops validation on failure |
+| 2 | Structuurherkenning (Structure) | Hard-gate | Stops validation on failure |
+| 3 | Beschrijvende statistieken (Statistics) | Soft (warnings) | Continues, reports findings |
+| 4 | Inhoudsvalidatie (Content) | Soft (warnings) | Continues, reports findings |
+| 5 | Consistentiecontroles (Consistency) | Soft (warnings) | Continues, reports findings |
+| 6 | Kruiscontrole (Cross-checks) | Soft (warnings) | Continues, reports findings |
+| 7 | Aanbevelingen (AI/Semantic) | Soft (warnings) | Continues, reports findings |
 
-After validation passes Phases 1-2:
-1. Click "Tag Schema" button
-2. Select existing schema or create new schema
-3. Provide optional description
-4. Save
+**Total MVP checks: 48**
 
-On subsequent uploads with same schema tag:
-- System compares file structure to original schema
-- Alerts user to any column additions/removals/renames
-- Enables trend analysis across versions
+### Phase 1-2 (Hard-Gate)
+If any check in Phase 1 or 2 fails, validation stops immediately and reports status as `invalid`.
 
-## Validation Framework
+### Phase 3-7 (Soft)
+Checks run regardless of previous results. Failed checks generate warnings but validation continues.
 
-All 48 checks return structured results with:
-- `check_id` — Unique identifier (e.g., "1.1", "2.3")
-- `status` — PASSED | FAILED | WARNING | INFO
-- `message` — Human-readable explanation
-- `quality_status` — high | medium | low (for downstream use)
-- `rows_affected` — Array of row numbers (if applicable)
+## API Endpoints
 
-### Phase Descriptions
+### Validation
 
-**Phase 1 — Bestandscontrole (File Check)**
-- File exists and is accessible
-- Format recognized (CSV, Excel, JSON, XML)
-- File is not empty
-- Encoding valid (UTF-8, Latin-1, etc.)
-- Delimiter consistent (for CSV)
-- Structural integrity (not corrupted)
-- File size ≤ 50MB
-- Column widths defined (for fixed-width)
-- Repeating elements detected (XML/JSON)
-- Root type valid (JSON)
+#### POST /validate
+Validate a file.
 
-**Phase 2 — Structuurherkenning (Structure Recognition)**
-- Column headers valid, unique, non-empty
-- Consistent column count across rows
-- No empty rows/columns
-- File dimensions sensible
-- Sheets validated (Excel)
-- Hidden rows/columns detected
-- Consistent array structure (JSON)
-- No duplicate key names
-- Nesting depth acceptable
-- Merged cells detected (Excel)
-- Formulas detected (Excel)
-- Repeated header rows detected
-- Signs of manual editing
-
-**Phase 3 — Beschrijvende Statistieken (Descriptive Statistics)**
-- Fill rate per column
-- Data type detection (number/date/text/boolean/mixed)
-- Uniqueness per column
-- Most frequent values (top 5)
-- Numeric statistics (min/max/mean/median/stddev)
-- Date range
-- Text length distribution
-
-**Phases 4-7** — Content validation, consistency checks, statistical analysis, and intelligent interpretation
-
-## Testing
-
-### Manual Testing with Sample Data
-
+**Request:**
 ```bash
-# Sample CSV is included:
 curl -X POST http://localhost:5000/validate \
-  -F "file=@sample_data.csv"
-
-# Response: Full validation report in JSON
+  -F "file=@test.csv" \
+  -F "schema_name=my_schema" (optional)
 ```
 
-### Test with Your Own File
+**Response:**
+```json
+{
+  "file_hash": "abc123...",
+  "file_name": "test.csv",
+  "status": "valid|invalid|warnings",
+  "phases": {
+    "1": {
+      "name": "Bestandscontrole (File Check)",
+      "status": "PASSED|FAILED",
+      "checks": [...]
+    },
+    ...
+  },
+  "summary": {
+    "total_checks": 48,
+    "passed_checks": 42,
+    "failed_checks": 6,
+    "pass_rate": 87.5
+  }
+}
+```
 
-Use the web UI at `http://localhost:5173` or POST to `/validate` endpoint.
+#### GET /validate/{file_hash}
+Retrieve a previous validation result.
 
-## Database Schema
+**Request:**
+```bash
+curl http://localhost:5000/validate/abc123...
+```
 
-**Tables:**
-- `schemas` — Registered data schemas with column definitions
-- `validation_results` — Validation report storage
-- `schema_tags` — Links files to schemas for tracking
-- `rule_executions` — Tracks which rules executed per validation
+### Schema Management
 
-## Configuration
+#### POST /schema
+Create a new schema.
 
-Environment variables (see `src/config.py`):
+**Request:**
+```bash
+curl -X POST http://localhost:5000/schema \
+  -F "name=my_schema" \
+  -F "description=My first schema" \
+  -F "columns_json=[{\"name\":\"id\",\"type\":\"integer\"},{\"name\":\"name\",\"type\":\"text\"}]"
+```
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/datahub` | PostgreSQL connection string |
-| `SERVER_HOST` | `0.0.0.0` | Server bind address |
-| `SERVER_PORT` | `5000` | Server port |
-| `DEBUG` | `False` | Enable debug mode |
+**Response:**
+```json
+{
+  "id": 1,
+  "name": "my_schema",
+  "description": "My first schema",
+  "columns": [...],
+  "created_at": "2026-04-13T10:30:00"
+}
+```
+
+#### GET /schemas
+List all registered schemas.
+
+**Request:**
+```bash
+curl http://localhost:5000/schemas
+```
+
+#### GET /schema/{schema_name}
+Get schema details and upload history.
+
+**Request:**
+```bash
+curl http://localhost:5000/schema/my_schema
+```
+
+#### POST /schema/tag
+Tag a validated file with a schema.
+
+**Request:**
+```bash
+curl -X POST http://localhost:5000/schema/tag \
+  -F "file_hash=abc123..." \
+  -F "schema_name=my_schema"
+```
+
+#### GET /schema/{schema_name}/compare/{other_schema_name}
+Compare two schemas.
+
+**Request:**
+```bash
+curl http://localhost:5000/schema/schema1/compare/schema2
+```
+
+### Rules Management
+
+#### GET /rules?phase=1
+List registered validation rules.
+
+**Request:**
+```bash
+curl "http://localhost:5000/rules"  # All rules
+curl "http://localhost:5000/rules?phase=1"  # Phase 1 only
+```
 
 ## Development
 
-### Adding a New Validator
+### Running Tests
 
-1. Create validator function in appropriate phase file (`src/validators/phaseN.py`)
-2. Decorate with `@registry.register(check_id="X.Y", name="...", phase=N)`
-3. Return dict with `passed`, `message`, `details` keys
-4. Validator auto-registers on module import
+The MVP uses manual end-to-end testing. To test the system:
 
-Example:
+1. Create a test CSV file
+2. Upload it via POST /validate
+3. Review the validation report
+4. Tag the file with a schema via POST /schema/tag
+5. Upload a different file and compare results
 
-```python
-@registry.register(
-    check_id="1.11",
-    name="New Check",
-    phase=1,
-    description="What this checks"
-)
-def validate_new_check(df: pd.DataFrame, **kwargs) -> Dict[str, Any]:
-    """Check description."""
-    # Implementation
-    return {
-        "passed": True,
-        "message": "Check passed",
-        "details": {"key": "value"}
-    }
+### Project Structure
+
+```
+src/
+├── config.py              # Configuration
+├── database.py            # Database models and initialization
+├── rule_registry.py       # Validator registry
+├── validation_engine.py   # Validation orchestration
+├── schema_registry.py     # Schema management
+├── server.py              # FastAPI server
+├── validators/
+│   ├── phase1.py         # File checks (10 validators)
+│   ├── phase2.py         # Structure checks (13 validators)
+│   ├── phase3.py         # Statistics (7 validators)
+│   ├── phase4.py         # Content validation (12 validators)
+│   ├── phase5.py         # Consistency (2 validators)
+│   ├── phase6.py         # Statistical analysis (2 validators)
+│   └── phase7.py         # AI/Semantic (2 validators)
+└── validators_example.py # Import trigger for registration
 ```
 
-### Adding a New Frontend Component
+## Key Architectural Decisions
 
-1. Create component in `frontend/src/components/`
-2. Export from component's `__init__` or import directly in App.jsx
-3. Add component-specific CSS file
+1. **Self-registering validators** - Each validator registers itself via decorator at import time
+2. **Hard-gate phases 1-2** - File and structure errors stop validation immediately
+3. **Soft failures in phases 3-7** - Content/consistency issues generate warnings but continue
+4. **No file editing** - Users fix files offline and re-upload
+5. **Schema tagging** - Users tag validated files to track recurring datasets
 
-## Troubleshooting
+## Configuration
 
-**Database Connection Error:**
-- Verify PostgreSQL is running: `psql -U postgres`
-- Check DATABASE_URL environment variable
-- Ensure database exists: `createdb datahub`
+Environment variables:
 
-**Port Already in Use:**
-- Change `SERVER_PORT` environment variable
-- Or kill existing process: `lsof -i :5000`
+```bash
+DATABASE_URL=postgresql://user:pass@localhost/datahub  # PostgreSQL or SQLite
+SERVER_HOST=0.0.0.0
+SERVER_PORT=5000
+DEBUG=False
+```
 
-**Frontend Can't Reach Backend:**
-- Verify backend is running on configured port
-- Check `API_BASE_URL` in `frontend/src/api.js`
-- Ensure CORS is enabled (check server.py)
+## Database
 
-**Validators Not Registering:**
-- Verify imports in `src/validators/__init__.py`
-- Check decorator syntax: `@registry.register(...)`
-- Ensure phase files are in `src/validators/` directory
+The system uses SQLAlchemy ORM with the following tables:
 
-## Architecture Decisions (Gap Resolutions)
+- `schemas` - Registered data schemas
+- `validation_results` - Validation reports (stored as JSON)
+- `schema_tags` - File-to-schema associations
+- `rule_executions` - Audit trail of rule executions
 
-See `.planning/STATE.md` for detailed gap analysis and decisions:
-- **Gap 2:** Product vision is authoritative, design system adapts
-- **Gap 3:** Manual schema tagging with version tracking (implemented)
-- **Gap 4:** No in-place file editing (read-only validation)
-- **Gap 5:** No external lookups (internal validation only)
-- **Gap 6:** Architecture leads UI design
-- **Gap 7:** Self-registering Function/Rule Registry (implemented)
+## What's Included (MVP)
 
-## Production Considerations
+✅ 48 validation checks across 7 phases
+✅ Hard-gate logic for phases 1-2
+✅ Soft validation for phases 3-7
+✅ FastAPI server with full REST API
+✅ Schema registry and tagging
+✅ File hash-based deduplication
+✅ Comprehensive JSON reports
+✅ Self-registering rule system
 
-**Not Ready for Production:**
-- No authentication/authorization
-- Single-user only
-- No rate limiting
-- Synchronous validation (blocks on large files)
-- SQLite/test database setup
+## What's NOT Included (Part 2-3)
 
-**For Production:**
-- Add user authentication (OAuth/JWT)
-- Implement multi-tenancy
-- Add rate limiting and request queuing
-- Implement async validation with Celery/RQ
-- Use production PostgreSQL setup
-- Add comprehensive error logging
-- Implement metrics and monitoring
-- Add API documentation (Swagger/OpenAPI)
-
-## Support
-
-For questions or issues:
-1. Check `.planning/STATE.md` for project context
-2. Review `.planning/REQUIREMENTS.md` for validation framework details
-3. See `docs/DEMO_PLAN.md` for implementation approach
-4. Check validator source files for implementation details
+❌ File editing/transformation
+❌ User authentication/multi-tenancy
+❌ External data lookups (BSN, gemeente, etc.)
+❌ Custom user-defined rules
+❌ Advanced ML anomaly detection
+❌ AI-driven insights (Part 3)
 
 ## License
 
-Internal use only - DataHub Specs Project
-
----
-
-**Version:** 0.1.0  
-**Last Updated:** April 13, 2026  
-**Project Status:** Part 1 MVP Complete
+DataPraat Part 1 (MVP) — 2026
