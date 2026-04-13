@@ -607,6 +607,14 @@
   color: #2e7d32;
 }
 
+.check-item.passed .check-id {
+  color: #2e7d32;
+}
+
+.check-item.passed .check-message {
+  color: #2e7d32;
+}
+
 .check-item.failed .check-status {
   color: #e65100;
 }
