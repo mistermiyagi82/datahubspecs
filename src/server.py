@@ -1,278 +1,247 @@
-"""Flask API server for DataPraat validation."""
+"""FastAPI server with validation endpoints."""
 
-import os
+import hashlib
 import json
-from flask import Flask, request, jsonify
-from flask_cors import CORS
-from pathlib import Path
-import traceback
+from typing import Optional
 
-# Import our modules
-from src.validation_engine import get_engine
-from src.database import init_db, get_db, ValidationResult, Schema
-from src.schema_registry import SchemaRegistry
-from src import validators  # This imports all phases and registers them
+from fastapi import FastAPI, File, UploadFile, Depends, HTTPException, Form
+from fastapi.responses import JSONResponse
+from sqlalchemy.orm import Session
+import uvicorn
 
-app = Flask(__name__)
-CORS(app)
-
-# Initialize database
-init_db()
+from .config import SERVER_HOST, SERVER_PORT, DEBUG
+from .database import init_db, get_db, SessionLocal
+from .engine import ValidationEngine
+from .schema_registry import SchemaRegistry
+# Import validators to register them
+from . import validators_example  # noqa: F401
 
 
-@app.route('/health', methods=['GET'])
-def health_check():
+# Initialize FastAPI app
+app = FastAPI(
+    title="DataHub Specs",
+    description="Data validation and schema registry API",
+    version="0.1.0",
+)
+
+
+@app.on_event("startup")
+async def startup_event():
+    """Initialize database on startup."""
+    try:
+        init_db(echo=DEBUG)
+        print("Database initialized successfully")
+    except Exception as e:
+        print(f"Failed to initialize database: {e}")
+        raise
+
+
+# Health check endpoint
+@app.get("/health")
+async def health_check():
     """Health check endpoint."""
-    return jsonify({"status": "ok", "message": "DataPraat validation engine running"})
+    return {
+        "status": "ok",
+        "service": "datahub-specs",
+        "version": "0.1.0",
+    }
 
 
-@app.route('/validate', methods=['POST'])
-def validate():
+# Validation endpoints
+@app.post("/validate")
+async def validate_file(
+    file: UploadFile = File(...),
+    schema_name: Optional[str] = Form(None),
+    db: Session = Depends(get_db),
+):
     """
-    POST /validate - Accept a file and return validation report.
-    
-    Request:
-        multipart/form-data with 'file' field
-    
-    Response:
-        {
-            "file_hash": str,
-            "file_name": str,
-            "status": "valid" | "invalid" | "warnings",
-            "phases": {...},
-            "summary": {...}
-        }
+    Validate a CSV file through all 7 phases.
+
+    Returns:
+        Comprehensive validation report with mock results
     """
     try:
-        # Check file was provided
-        if 'file' not in request.files:
-            return jsonify({"error": "No file provided"}), 400
+        content = await file.read()
 
-        file = request.files['file']
-        if file.filename == '':
-            return jsonify({"error": "No file selected"}), 400
+        engine = ValidationEngine(db)
+        report = engine.validate_file(
+            file_content=content,
+            file_name=file.filename,
+            schema_name=schema_name,
+        )
 
-        # Read file content
-        file_content = file.read()
-        file_name = file.filename
-
-        # Validate
-        engine = get_engine()
-        report = engine.validate_file(file_content, file_name)
-
-        # Store in database
-        from src.database import SessionLocal
-        db = SessionLocal()
-        try:
-            val_result = ValidationResult(
-                file_hash=report["file_hash"],
-                file_name=file_name,
-                status=report["status"],
-                report_json=json.dumps(report),
-            )
-            db.add(val_result)
-            db.commit()
-        except Exception as e:
-            db.rollback()
-            # OK if it's a duplicate hash
-            pass
-        finally:
-            db.close()
-
-        return jsonify(report)
+        return JSONResponse(content=report, status_code=200)
 
     except Exception as e:
-        print(f"Error in /validate: {str(e)}")
-        traceback.print_exc()
-        return jsonify({"error": str(e)}), 500
+        return JSONResponse(
+            content={
+                "error": str(e),
+                "status": "error",
+            },
+            status_code=500,
+        )
 
 
-@app.route('/schema', methods=['POST'])
-def create_schema():
+@app.get("/validate/{file_hash}")
+async def get_validation_result(file_hash: str, db: Session = Depends(get_db)):
+    """Retrieve a previous validation result."""
+    engine = ValidationEngine(db)
+    result = engine.get_result(file_hash)
+
+    if not result:
+        raise HTTPException(status_code=404, detail="Validation result not found")
+
+    return JSONResponse(content=result, status_code=200)
+
+
+# Schema endpoints
+@app.post("/schema/tag")
+async def tag_file_with_schema(
+    file_hash: str = Form(...),
+    schema_name: str = Form(...),
+    db: Session = Depends(get_db),
+):
     """
-    POST /schema - Create a new schema.
-    
-    Request:
-        {
-            "name": str,
-            "description": str (optional),
-            "columns": [{"name": str, "type": str}, ...]
-        }
-    
-    Response:
-        {"id": int, "name": str, "created_at": str}
+    Associate a validated file with a schema.
+
+    Args:
+        file_hash: SHA256 hash of the file
+        schema_name: Name of the schema to associate
     """
     try:
-        data = request.get_json()
-        if not data or 'name' not in data or 'columns' not in data:
-            return jsonify({"error": "Missing required fields: name, columns"}), 400
+        registry = SchemaRegistry(db)
+        tag = registry.tag_file_with_schema(
+            file_hash=file_hash,
+            schema_name=schema_name,
+        )
 
-        from src.database import SessionLocal
-        db = SessionLocal()
-        try:
-            registry = SchemaRegistry(db)
-            schema = registry.create_schema(
-                name=data['name'],
-                columns=data['columns'],
-                description=data.get('description', '')
-            )
-            db.commit()
-            return jsonify({
+        return JSONResponse(
+            content={
+                "file_hash": tag.file_hash,
+                "schema_id": tag.schema_id,
+                "tagged_at": tag.tagged_at.isoformat(),
+            },
+            status_code=201,
+        )
+
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        return JSONResponse(
+            content={"error": str(e)},
+            status_code=500,
+        )
+
+
+@app.post("/schema")
+async def create_schema(
+    name: str = Form(...),
+    description: Optional[str] = Form(None),
+    columns_json: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    """
+    Create a new schema.
+
+    Args:
+        name: Unique schema name
+        description: Optional description
+        columns_json: JSON string of column definitions
+    """
+    try:
+        columns = json.loads(columns_json)
+        registry = SchemaRegistry(db)
+        schema = registry.create_schema(
+            name=name,
+            columns=columns,
+            description=description,
+        )
+
+        return JSONResponse(
+            content={
                 "id": schema.id,
                 "name": schema.name,
-                "created_at": schema.created_at.isoformat()
-            }), 201
-        finally:
-            db.close()
+                "description": schema.description,
+                "columns": columns,
+                "created_at": schema.created_at.isoformat(),
+            },
+            status_code=201,
+        )
 
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=400, detail="Invalid columns_json")
     except Exception as e:
-        print(f"Error in POST /schema: {str(e)}")
-        return jsonify({"error": str(e)}), 500
+        return JSONResponse(
+            content={"error": str(e)},
+            status_code=500,
+        )
 
 
-@app.route('/schema/<schema_name>', methods=['GET'])
-def get_schema(schema_name):
-    """
-    GET /schema/<name> - Get schema details.
-    
-    Response:
-        {
-            "id": int,
-            "name": str,
-            "description": str,
-            "columns": [...],
-            "created_at": str,
-            "upload_history": [...]
-        }
-    """
-    try:
-        from src.database import SessionLocal
-        db = SessionLocal()
-        try:
-            registry = SchemaRegistry(db)
-            info = registry.get_schema_info(schema_name)
-            if not info:
-                return jsonify({"error": "Schema not found"}), 404
-            return jsonify(info)
-        finally:
-            db.close()
+@app.get("/schema/{schema_name}")
+async def get_schema(schema_name: str, db: Session = Depends(get_db)):
+    """Get schema info and upload history."""
+    registry = SchemaRegistry(db)
+    info = registry.get_schema_info(schema_name)
 
-    except Exception as e:
-        print(f"Error in GET /schema: {str(e)}")
-        return jsonify({"error": str(e)}), 500
+    if not info:
+        raise HTTPException(status_code=404, detail="Schema not found")
+
+    return JSONResponse(content=info, status_code=200)
 
 
-@app.route('/schemas', methods=['GET'])
-def list_schemas():
-    """
-    GET /schemas - List all schemas.
-    
-    Response:
-        [{"name": str, "description": str, "created_at": str}, ...]
-    """
-    try:
-        from src.database import SessionLocal
-        db = SessionLocal()
-        try:
-            registry = SchemaRegistry(db)
-            schemas = registry.list_schemas()
-            return jsonify([{
+@app.get("/schemas")
+async def list_schemas(db: Session = Depends(get_db)):
+    """List all registered schemas."""
+    registry = SchemaRegistry(db)
+    schemas = registry.list_schemas()
+
+    return JSONResponse(
+        content=[
+            {
+                "id": s.id,
                 "name": s.name,
                 "description": s.description,
-                "created_at": s.created_at.isoformat()
-            } for s in schemas])
-        finally:
-            db.close()
-
-    except Exception as e:
-        print(f"Error in GET /schemas: {str(e)}")
-        return jsonify({"error": str(e)}), 500
+                "created_at": s.created_at.isoformat(),
+            }
+            for s in schemas
+        ],
+        status_code=200,
+    )
 
 
-@app.route('/schema/tag', methods=['POST'])
-def tag_schema():
-    """
-    POST /schema/tag - Tag a validation result with a schema.
-    
-    Request:
-        {
-            "file_hash": str,
-            "schema_name": str,
-            "description": str (optional)
-        }
-    
-    Response:
-        {"file_hash": str, "schema_name": str, "tagged_at": str}
-    """
-    try:
-        data = request.get_json()
-        if not data or 'file_hash' not in data or 'schema_name' not in data:
-            return jsonify({"error": "Missing required fields"}), 400
+@app.get("/schema/{schema_name}/compare/{other_schema_name}")
+async def compare_schemas(
+    schema_name: str,
+    other_schema_name: str,
+    db: Session = Depends(get_db),
+):
+    """Compare two schemas."""
+    registry = SchemaRegistry(db)
+    comparison = registry.compare_schemas(schema_name, other_schema_name)
 
-        from src.database import SessionLocal
-        db = SessionLocal()
-        try:
-            registry = SchemaRegistry(db)
-            tag = registry.tag_file_with_schema(
-                file_hash=data['file_hash'],
-                schema_name=data['schema_name']
-            )
-            db.commit()
-            return jsonify({
-                "file_hash": tag.file_hash,
-                "schema_name": data['schema_name'],
-                "tagged_at": tag.tagged_at.isoformat()
-            }), 201
-        finally:
-            db.close()
-
-    except Exception as e:
-        print(f"Error in POST /schema/tag: {str(e)}")
-        return jsonify({"error": str(e)}), 500
+    return JSONResponse(content=comparison, status_code=200)
 
 
-@app.route('/comparison/<schema1>/<schema2>', methods=['GET'])
-def compare_schemas(schema1, schema2):
-    """
-    GET /comparison/<schema1>/<schema2> - Compare two schemas.
-    
-    Response:
-        {
-            "same": bool,
-            "schema1_columns": [...],
-            "schema2_columns": [...],
-            "missing_in_schema2": [...],
-            "missing_in_schema1": [...]
-        }
-    """
-    try:
-        from src.database import SessionLocal
-        db = SessionLocal()
-        try:
-            registry = SchemaRegistry(db)
-            comparison = registry.compare_schemas(schema1, schema2)
-            return jsonify(comparison)
-        finally:
-            db.close()
+@app.get("/rules")
+async def list_rules(phase: Optional[int] = None):
+    """List all registered validation rules."""
+    from .rule_registry import get_registry
+    registry = get_registry()
+    rules = registry.list_rules(phase=phase)
 
-    except Exception as e:
-        print(f"Error in GET /comparison: {str(e)}")
-        return jsonify({"error": str(e)}), 500
+    return JSONResponse(
+        content={
+            "total_rules": len(rules),
+            "rules": rules,
+        },
+        status_code=200,
+    )
 
 
-@app.errorhandler(404)
-def not_found(error):
-    """Handle 404 errors."""
-    return jsonify({"error": "Endpoint not found"}), 404
-
-
-@app.errorhandler(500)
-def server_error(error):
-    """Handle 500 errors."""
-    return jsonify({"error": "Internal server error"}), 500
-
-
-if __name__ == '__main__':
-    port = int(os.getenv('SERVER_PORT', 5000))
-    debug = os.getenv('DEBUG', 'False').lower() == 'true'
-    app.run(host='0.0.0.0', port=port, debug=debug)
+if __name__ == "__main__":
+    uvicorn.run(
+        "server:app",
+        host=SERVER_HOST,
+        port=SERVER_PORT,
+        reload=DEBUG,
+    )
