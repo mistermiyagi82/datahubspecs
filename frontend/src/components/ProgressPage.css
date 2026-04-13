@@ -603,19 +603,15 @@
   justify-content: center;
 }
 
-.check-item.passed .check-status {
-  color: #2e7d32;
-}
-
-.check-item.passed .check-id {
-  color: #2e7d32;
-}
-
+.check-item.passed .check-status,
+.check-item.passed .check-id,
 .check-item.passed .check-message {
   color: #2e7d32;
 }
 
-.check-item.failed .check-status {
+.check-item.failed .check-status,
+.check-item.failed .check-id,
+.check-item.failed .check-message {
   color: #e65100;
 }
 
