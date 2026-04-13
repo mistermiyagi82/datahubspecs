@@ -694,8 +694,7 @@
   gap: 8px;
 }
 
-/* Skeleton shimmer elements */
-.skeleton-phase-num,
+/* Skeleton shimmer elements (badge and line only, not phase-num) */
 .skeleton-badge,
 .skeleton-line {
   background: linear-gradient(
@@ -711,19 +710,21 @@
   animation: shimmer 2s infinite;
 }
 
-.skeleton-phase-num,
-.skeleton-badge {
-  height: 18px;
-  flex-shrink: 0;
-}
-
+/* Skeleton phase-num displays text only, no shimmer */
 .skeleton-phase-num {
   width: 90px;
+  height: 18px;
+  flex-shrink: 0;
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
 }
 
 .skeleton-badge {
   width: 70px;
+  height: 18px;
   margin-left: auto;
+  flex-shrink: 0;
 }
 
 .skeleton-line {
