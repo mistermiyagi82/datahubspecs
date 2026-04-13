@@ -5,7 +5,7 @@ import re
 from typing import Dict, Any, List
 from datetime import datetime
 
-from src.rule_registry import get_registry
+from ..rule_registry import get_registry
 
 registry = get_registry()
 

@@ -12,16 +12,29 @@ from src.rule_registry import get_registry
 class ValidationEngine:
     """Main validation orchestrator."""
 
-    def __init__(self):
-        """Initialize engine with registry."""
+    def __init__(self, db=None):
+        """Initialize engine with registry and optional database session."""
         self.registry = get_registry()
         self.results = None
+        self.db = db
 
     def compute_file_hash(self, file_content: bytes) -> str:
         """Compute SHA256 hash of file."""
         return hashlib.sha256(file_content).hexdigest()
 
-    def validate_file(self, file_content: bytes, file_name: str) -> Dict[str, Any]:
+    def get_result(self, file_hash: str) -> Dict[str, Any]:
+        """Retrieve a previous validation result."""
+        if not self.db:
+            return None
+        from src.database import ValidationResult
+        result = self.db.query(ValidationResult).filter(
+            ValidationResult.file_hash == file_hash
+        ).first()
+        if result:
+            return json.loads(result.report_json)
+        return None
+
+    def validate_file(self, file_content: bytes, file_name: str, schema_name: str = None) -> Dict[str, Any]:
         """
         Validate a file through all phases.
 
@@ -100,9 +113,33 @@ class ValidationEngine:
 
                 phases_results[str(phase)] = phase_results
 
-            return self._format_report(
+            report = self._format_report(
                 file_hash, file_name, overall_status, phases_results, check_count, failed_count
             )
+
+            # Store in database if db session is available
+            if self.db:
+                try:
+                    from src.database import ValidationResult
+                    # Check if already exists
+                    existing = self.db.query(ValidationResult).filter(
+                        ValidationResult.file_hash == file_hash
+                    ).first()
+                    if not existing:
+                        val_result = ValidationResult(
+                            file_hash=file_hash,
+                            file_name=file_name,
+                            status=overall_status,
+                            report_json=json.dumps(report),
+                        )
+                        self.db.add(val_result)
+                        self.db.commit()
+                except Exception as e:
+                    # Log but don't fail validation if DB write fails
+                    print(f"Warning: Could not store validation result: {e}")
+                    pass
+
+            return report
 
         finally:
             # Cleanup
