@@ -676,17 +676,16 @@
   animation: skeletonPulse 2s ease-in-out infinite;
 }
 
-.skeleton-header {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 12px;
-  align-items: center;
-}
-
+/* Skeleton container sections */
+.skeleton-header,
 .skeleton-summary {
   display: flex;
   gap: 12px;
   margin-bottom: 12px;
+}
+
+.skeleton-header {
+  align-items: center;
 }
 
 .skeleton-findings {
@@ -695,6 +694,7 @@
   gap: 8px;
 }
 
+/* Skeleton shimmer elements */
 .skeleton-phase-num,
 .skeleton-badge,
 .skeleton-line {
@@ -711,24 +711,25 @@
   animation: shimmer 2s infinite;
 }
 
+.skeleton-phase-num,
+.skeleton-badge {
+  height: 18px;
+  flex-shrink: 0;
+}
+
 .skeleton-phase-num {
   width: 90px;
-  height: 20px;
-  flex-shrink: 0;
 }
 
 .skeleton-badge {
   width: 70px;
-  height: 20px;
   margin-left: auto;
-  flex-shrink: 0;
 }
 
 .skeleton-line {
-  height: 14px;
+  height: 12px;
   flex: 1;
   min-width: 0;
-  line-height: 14px;
 }
 
 .skeleton-line.short {
