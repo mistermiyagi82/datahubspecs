@@ -9,11 +9,16 @@ export default function ValidationResults({ report, onRetry, onTagSchema }) {
     return null
   }
 
-  const { phases = [], status, file } = report
+  const { phases = {}, status, file } = report
+
+  // Convert phases object to array if it's an object
+  const phasesArray = Array.isArray(phases)
+    ? phases
+    : Object.keys(phases).map(key => phases[key]).sort((a, b) => a.phase - b.phase)
 
   // Separate hard gates (phases 1-2) from findings (phases 3-7)
-  const hardGates = phases.filter(p => p.phase <= 2)
-  const findings = phases.filter(p => p.phase >= 3)
+  const hardGates = phasesArray.filter(p => p.phase <= 2)
+  const findings = phasesArray.filter(p => p.phase >= 3)
 
   const getStatusColor = (status) => {
     switch (status) {

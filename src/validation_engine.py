@@ -307,17 +307,32 @@ class ValidationEngine:
         status: str,
         report: Dict[str, Any],
     ) -> ValidationResult:
-        """Store validation result in database."""
-        result = ValidationResult(
-            file_hash=file_hash,
-            file_name=file_name,
-            status=status,
-            report_json=json.dumps(report),
-        )
-        self.db.add(result)
-        self.db.commit()
-        self.db.refresh(result)
-        return result
+        """Store validation result in database. Updates if already exists."""
+        # Check if result already exists
+        existing = self.db.query(ValidationResult).filter(
+            ValidationResult.file_hash == file_hash
+        ).first()
+
+        if existing:
+            # Update existing result
+            existing.file_name = file_name
+            existing.status = status
+            existing.report_json = json.dumps(report)
+            self.db.commit()
+            self.db.refresh(existing)
+            return existing
+        else:
+            # Create new result
+            result = ValidationResult(
+                file_hash=file_hash,
+                file_name=file_name,
+                status=status,
+                report_json=json.dumps(report),
+            )
+            self.db.add(result)
+            self.db.commit()
+            self.db.refresh(result)
+            return result
 
     def get_result(self, file_hash: str) -> Optional[Dict[str, Any]]:
         """Retrieve a stored validation result."""

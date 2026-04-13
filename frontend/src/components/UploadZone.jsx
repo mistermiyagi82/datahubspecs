@@ -28,9 +28,9 @@ export default function UploadZone({ onFileSelected, isLoading = false }) {
       return false
     }
 
-    const maxSize = 50 * 1024 * 1024 // 50MB
+    const maxSize = 5 * 1024 * 1024 * 1024 // 5GB - supports enterprise-scale data files
     if (file.size > maxSize) {
-      alert('File is too large (max 50MB)')
+      alert('File is too large (max 5GB). For larger files, consider splitting into multiple files.')
       return false
     }
 
@@ -88,7 +88,7 @@ export default function UploadZone({ onFileSelected, isLoading = false }) {
         <h2>Upload Data File</h2>
         <p>Drag and drop your file here, or click to select</p>
         <p className="file-types">Supported: CSV, Excel (.xlsx, .xls), JSON, XML</p>
-        <p className="file-size">Maximum file size: 50MB</p>
+        <p className="file-size">Maximum file size: 5GB</p>
 
         {selectedFile && (
           <div className="selected-file">

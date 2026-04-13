@@ -14,6 +14,11 @@ SERVER_HOST = os.getenv("SERVER_HOST", "0.0.0.0")
 SERVER_PORT = int(os.getenv("SERVER_PORT", "5000"))
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
+# Large file handling (production-ready)
+MAX_FILE_SIZE = int(os.getenv("MAX_FILE_SIZE", 5 * 1024 * 1024 * 1024))  # 5GB default
+REQUEST_TIMEOUT = int(os.getenv("REQUEST_TIMEOUT", 600))  # 10 minutes for large validations
+CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 50000))  # Rows to process at a time for streaming
+
 # Validation Phases
 PHASES = {
     1: {"name": "Bestandscontrole", "description": "File control"},

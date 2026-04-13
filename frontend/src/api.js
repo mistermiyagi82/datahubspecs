@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 /**
  * POST a file for validation
@@ -9,6 +9,10 @@ const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 export async function validateFile(file, onProgress = null) {
   const formData = new FormData();
   formData.append('file', file);
+
+  const url = `${API_BASE_URL}/validate`;
+  console.log('Uploading file to:', url);
+  console.log('File:', file.name, 'Size:', file.size, 'Type:', file.type);
 
   try {
     const xhr = new XMLHttpRequest();
@@ -24,26 +28,43 @@ export async function validateFile(file, onProgress = null) {
 
     return new Promise((resolve, reject) => {
       xhr.addEventListener('load', () => {
+        console.log('Response received:', xhr.status, xhr.statusText);
         if (xhr.status === 200) {
-          const data = JSON.parse(xhr.responseText);
-          resolve(data);
+          try {
+            const data = JSON.parse(xhr.responseText);
+            console.log('Validation successful');
+            resolve(data);
+          } catch (e) {
+            console.error('Failed to parse response:', e);
+            reject(new Error(`Failed to parse response: ${e.message}`));
+          }
         } else {
+          console.error('Server error:', xhr.status, xhr.responseText);
           reject(new Error(`Server error: ${xhr.status} ${xhr.statusText}`));
         }
       });
 
-      xhr.addEventListener('error', () => {
-        reject(new Error('Network error: Could not reach validation server'));
+      xhr.addEventListener('error', (e) => {
+        console.error('Network error:', e);
+        reject(new Error(`Network error: Could not reach validation server at ${url}`));
       });
 
       xhr.addEventListener('abort', () => {
+        console.warn('Upload cancelled');
         reject(new Error('Upload cancelled'));
       });
 
-      xhr.open('POST', `${API_BASE_URL}/validate`, true);
+      xhr.addEventListener('timeout', () => {
+        console.error('Request timeout');
+        reject(new Error('Request timeout - file may be too large'));
+      });
+
+      xhr.timeout = 300000; // 5 minute timeout for large files
+      xhr.open('POST', url, true);
       xhr.send(formData);
     });
   } catch (error) {
+    console.error('Validation error:', error);
     throw error;
   }
 }

@@ -6,10 +6,11 @@ from typing import Optional
 
 from fastapi import FastAPI, File, UploadFile, Depends, HTTPException, Form
 from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 import uvicorn
 
-from .config import SERVER_HOST, SERVER_PORT, DEBUG
+from .config import SERVER_HOST, SERVER_PORT, DEBUG, MAX_FILE_SIZE, REQUEST_TIMEOUT
 from .database import init_db, get_db, SessionLocal
 from .engine import ValidationEngine
 from .schema_registry import SchemaRegistry
@@ -22,6 +23,15 @@ app = FastAPI(
     title="DataHub Specs",
     description="Data validation and schema registry API",
     version="0.1.0",
+)
+
+# Configure CORS for frontend access
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://localhost:5173", "http://127.0.0.1:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
@@ -57,11 +67,24 @@ async def validate_file(
     """
     Validate a CSV file through all 7 phases.
 
+    Supports files up to MAX_FILE_SIZE (default 5GB).
+    Validations may take several minutes for large files.
+
     Returns:
         Comprehensive validation report with mock results
     """
     try:
         content = await file.read()
+
+        # Check file size
+        if len(content) > MAX_FILE_SIZE:
+            return JSONResponse(
+                content={
+                    "error": f"File exceeds maximum size of {MAX_FILE_SIZE / (1024**3):.1f}GB",
+                    "status": "error",
+                },
+                status_code=413,
+            )
 
         engine = ValidationEngine(db)
         report = engine.validate_file(
@@ -240,8 +263,9 @@ async def list_rules(phase: Optional[int] = None):
 
 if __name__ == "__main__":
     uvicorn.run(
-        "server:app",
+        "src.server:app",
         host=SERVER_HOST,
         port=SERVER_PORT,
         reload=DEBUG,
+        timeout_keep_alive=REQUEST_TIMEOUT,
     )
