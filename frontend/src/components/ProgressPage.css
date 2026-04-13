@@ -729,8 +729,7 @@
 
 .skeleton-line {
   height: 12px;
-  flex: 1;
-  min-width: 0;
+  width: 100%;
 }
 
 .skeleton-line.short {
