@@ -215,106 +215,123 @@ export default function ProgressPage({ file, fileName, onValidationComplete, onE
           </div>
         </div>
 
-        {/* Results section - shows when complete */}
+        {/* Results header - fades in when complete */}
         {isComplete && report && (
-          <div className="results-section fade-in">
-            <div className="results-header">
-              <h2>Validation Complete</h2>
-              <p className={`status-badge ${overallStatus.toLowerCase()}`}>
-                {getStatusIcon(overallStatus)} {getStatusLabel(overallStatus)}
-              </p>
-            </div>
-
-            {/* Hard Gates Section */}
-            <div className="results-section-group">
-              <h3>Hard Gates (Phases 1-2)</h3>
-              <p className="section-description">
-                Required checks. Validation stops if any fail.
-              </p>
-              <div className="phases-grid">
-                {hardGates.length > 0 ? (
-                  hardGates.map(phase => {
-                    const failureCount = phase.checks?.filter(c => !c.passed).length || 0
-                    return (
-                      <div key={phase.phase} className={`phase-card ${phase.status}`}>
-                        <div className="phase-header">
-                          <span className="phase-number">Phase {phase.phase}</span>
-                          <span className="phase-status">
-                            {getStatusIcon(phase.status)} {phase.status.toUpperCase()}
-                          </span>
-                        </div>
-                        <p className="phase-summary">
-                          {phase.checks?.length || 0} check{(phase.checks?.length || 0) !== 1 ? 's' : ''}
-                          {failureCount > 0 && ` • ${failureCount} failure${failureCount !== 1 ? 's' : ''}`}
-                        </p>
-                      </div>
-                    )
-                  })
-                ) : (
-                  <p className="no-data">No phase data available</p>
-                )}
-              </div>
-
-              {!isPassed && (
-                <div className="error-banner">
-                  <p>Fix the issues above and upload again.</p>
-                </div>
-              )}
-            </div>
-
-            {/* Findings Section - only if hard gates passed */}
-            {isPassed && findings.length > 0 && (
-              <div className="results-section-group">
-                <h3>Findings (Phases 3-7)</h3>
-                <p className="section-description">
-                  Informational and warning findings. Do not block validation.
-                </p>
-                <div className="phases-grid">
-                  {findings.map(phase => {
-                    const failureCount = phase.checks?.filter(c => !c.passed).length || 0
-                    return (
-                      <div key={phase.phase} className={`phase-card ${phase.status}`}>
-                        <div className="phase-header">
-                          <span className="phase-number">Phase {phase.phase}</span>
-                          <span className="phase-status">
-                            {getStatusIcon(phase.status)} {phase.status.toUpperCase()}
-                          </span>
-                        </div>
-                        <p className="phase-summary">
-                          {phase.checks?.length || 0} item{(phase.checks?.length || 0) !== 1 ? 's' : ''}
-                          {failureCount > 0 && ` • ${failureCount} warning${failureCount !== 1 ? 's' : ''}`}
-                        </p>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
+          <div className={`results-header ${isComplete ? 'fade-in' : ''}`}>
+            <h2>Validation Complete</h2>
+            <p className={`status-badge ${overallStatus.toLowerCase()}`}>
+              {getStatusIcon(overallStatus)} {getStatusLabel(overallStatus)}
+            </p>
           </div>
         )}
 
-        {/* Phases Grid during validation */}
-        {!isComplete && (
+        {/* Hard Gates Section - always visible, structure stays fixed */}
+        <div className="results-section-group">
+          <h3>Hard Gates (Phases 1-2)</h3>
+          <p className="section-description">
+            Required checks. Validation stops if any fail.
+          </p>
           <div className="phases-grid">
-            {[1, 2, 3, 4, 5, 6, 7].map(phaseNum => (
-              completedPhases[phaseNum] ? (
-                <div key={phaseNum} className={`phase-card ${completedPhases[phaseNum].status}`}>
-                  <div className="phase-header">
-                    <span className="phase-number">Phase {phaseNum}</span>
-                    <span className="phase-status">
-                      {getStatusIcon(completedPhases[phaseNum].status)} {completedPhases[phaseNum].status.toUpperCase()}
-                    </span>
-                  </div>
-                  <p className="phase-summary">
-                    {completedPhases[phaseNum].checks?.length || 0} check{
-                      (completedPhases[phaseNum].checks?.length || 0) !== 1 ? 's' : ''
-                    }
-                  </p>
-                </div>
+            {isComplete ? (
+              // Show real phase cards when complete
+              hardGates.length > 0 ? (
+                hardGates.map(phase => {
+                  const failureCount = phase.checks?.filter(c => !c.passed).length || 0
+                  return (
+                    <div key={phase.phase} className={`phase-card ${phase.status}`}>
+                      <div className="phase-header">
+                        <span className="phase-number">Phase {phase.phase}</span>
+                        <span className="phase-status">
+                          {getStatusIcon(phase.status)} {phase.status.toUpperCase()}
+                        </span>
+                      </div>
+                      <p className="phase-summary">
+                        {phase.checks?.length || 0} check{(phase.checks?.length || 0) !== 1 ? 's' : ''}
+                        {failureCount > 0 && ` • ${failureCount} failure${failureCount !== 1 ? 's' : ''}`}
+                      </p>
+                    </div>
+                  )
+                })
               ) : (
-                <SkeletonPhaseCard key={phaseNum} phaseNum={phaseNum} />
+                <p className="no-data">No phase data available</p>
               )
-            ))}
+            ) : (
+              // Show skeleton cards during validation
+              [1, 2].map(phaseNum => (
+                completedPhases[phaseNum] ? (
+                  <div key={phaseNum} className={`phase-card ${completedPhases[phaseNum].status}`}>
+                    <div className="phase-header">
+                      <span className="phase-number">Phase {phaseNum}</span>
+                      <span className="phase-status">
+                        {getStatusIcon(completedPhases[phaseNum].status)} {completedPhases[phaseNum].status.toUpperCase()}
+                      </span>
+                    </div>
+                    <p className="phase-summary">
+                      {completedPhases[phaseNum].checks?.length || 0} check{(completedPhases[phaseNum].checks?.length || 0) !== 1 ? 's' : ''}
+                    </p>
+                  </div>
+                ) : (
+                  <SkeletonPhaseCard key={phaseNum} phaseNum={phaseNum} />
+                )
+              ))
+            )}
+          </div>
+
+          {isComplete && !isPassed && (
+            <div className="error-banner">
+              <p>Fix the issues above and upload again.</p>
+            </div>
+          )}
+        </div>
+
+        {/* Findings Section - always visible if passed */}
+        {(isComplete ? isPassed : true) && (
+          <div className="results-section-group">
+            <h3>Findings (Phases 3-7)</h3>
+            <p className="section-description">
+              Informational and warning findings. Do not block validation.
+            </p>
+            <div className="phases-grid">
+              {isComplete ? (
+                // Show real phase cards when complete
+                findings.map(phase => {
+                  const failureCount = phase.checks?.filter(c => !c.passed).length || 0
+                  return (
+                    <div key={phase.phase} className={`phase-card ${phase.status}`}>
+                      <div className="phase-header">
+                        <span className="phase-number">Phase {phase.phase}</span>
+                        <span className="phase-status">
+                          {getStatusIcon(phase.status)} {phase.status.toUpperCase()}
+                        </span>
+                      </div>
+                      <p className="phase-summary">
+                        {phase.checks?.length || 0} item{(phase.checks?.length || 0) !== 1 ? 's' : ''}
+                        {failureCount > 0 && ` • ${failureCount} warning${failureCount !== 1 ? 's' : ''}`}
+                      </p>
+                    </div>
+                  )
+                })
+              ) : (
+                // Show skeleton cards during validation
+                [3, 4, 5, 6, 7].map(phaseNum => (
+                  completedPhases[phaseNum] ? (
+                    <div key={phaseNum} className={`phase-card ${completedPhases[phaseNum].status}`}>
+                      <div className="phase-header">
+                        <span className="phase-number">Phase {phaseNum}</span>
+                        <span className="phase-status">
+                          {getStatusIcon(completedPhases[phaseNum].status)} {completedPhases[phaseNum].status.toUpperCase()}
+                        </span>
+                      </div>
+                      <p className="phase-summary">
+                        {completedPhases[phaseNum].checks?.length || 0} item{(completedPhases[phaseNum].checks?.length || 0) !== 1 ? 's' : ''}
+                      </p>
+                    </div>
+                  ) : (
+                    <SkeletonPhaseCard key={phaseNum} phaseNum={phaseNum} />
+                  )
+                ))
+              )}
+            </div>
           </div>
         )}
       </div>
