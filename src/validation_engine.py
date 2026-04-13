@@ -51,9 +51,9 @@ class ValidationEngine:
         # Compute file hash
         file_hash = hashlib.sha256(file_content).hexdigest()
 
-        # Parse CSV
+        # Parse CSV with auto-detected delimiter
         try:
-            df = pd.read_csv(io.BytesIO(file_content))
+            df = self._parse_csv_with_delimiter_detection(file_content)
         except Exception as e:
             # Return early if we can't parse
             return self._create_report(
@@ -72,12 +72,19 @@ class ValidationEngine:
             phase_result = self._run_phase(phase_num, df, file_hash, file_name)
             phases_report[phase_num] = phase_result
 
-            # Update overall status
-            if phase_result.get("status") == "error":
+            # Hard gates: Phases 1-2 failures cause immediate invalid status
+            if phase_num <= 2:
+                if phase_result.get("status") in ["error", "warning"]:
+                    # Check if any check actually failed
+                    has_failure = any(
+                        not check.get("passed", True)
+                        for check in phase_result.get("checks", [])
+                    )
+                    if has_failure:
+                        overall_status = "invalid"
+            # Soft gates: Phases 3-7 failures only cause warnings
+            elif phase_result.get("status") in ["error", "warning"]:
                 if overall_status != "invalid":
-                    overall_status = "invalid"
-            elif phase_result.get("status") == "warning":
-                if overall_status == "valid":
                     overall_status = "warnings"
 
         # Create final report
@@ -147,6 +154,34 @@ class ValidationEngine:
             "checks": checks,
             "timestamp": datetime.utcnow().isoformat(),
         }
+
+    def _parse_csv_with_delimiter_detection(self, file_content: bytes) -> pd.DataFrame:
+        """
+        Parse CSV with automatic delimiter detection.
+        Tries common delimiters: comma, semicolon, pipe, tab.
+        """
+        delimiters = [',', ';', '|', '\t']
+
+        # Try each delimiter and pick the one that produces the most columns
+        best_df = None
+        best_columns = 0
+        best_delimiter = ','
+
+        for delimiter in delimiters:
+            try:
+                df_test = pd.read_csv(io.BytesIO(file_content), delimiter=delimiter)
+                if len(df_test.columns) > best_columns:
+                    best_columns = len(df_test.columns)
+                    best_df = df_test
+                    best_delimiter = delimiter
+            except Exception:
+                continue
+
+        if best_df is not None:
+            return best_df
+        else:
+            # Fallback to default comma
+            return pd.read_csv(io.BytesIO(file_content))
 
     def _generate_mock_phase(self, phase_num: int, phase_name: str) -> Dict[str, Any]:
         """Generate mock results for a phase (used when no rules registered)."""
