@@ -27,7 +27,7 @@ COPY pyproject.toml ./
 COPY src ./src
 
 # Copy built frontend from builder
-COPY --from=frontend-builder /app/frontend/dist ./src/static
+COPY --from=frontend-builder /app/src/static ./src/static
 
 # Install Python dependencies
 RUN pip install --no-cache-dir -e .
@@ -35,15 +35,15 @@ RUN pip install --no-cache-dir -e .
 # Set environment variables
 ENV SERVER_HOST=0.0.0.0
 ENV SERVER_PORT=5000
-ENV DATABASE_URL=postgresql://user:password@postgres:5432/datahub
 ENV PYTHONUNBUFFERED=1
+# DATABASE_URL will be injected by Railway at runtime
 
 # Expose port
 EXPOSE 5000
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD python -c "import requests; requests.get('http://localhost:5000/health')" || exit 1
+  CMD curl -f http://localhost:5000/health || exit 1
 
 # Run the server
 CMD ["python", "-m", "src.server"]

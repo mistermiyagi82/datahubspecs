@@ -11,7 +11,8 @@ DATABASE_URL = os.getenv(
 
 # Server
 SERVER_HOST = os.getenv("SERVER_HOST", "0.0.0.0")
-SERVER_PORT = int(os.getenv("SERVER_PORT", "5000"))
+# Railway uses PORT env var, check that first
+SERVER_PORT = int(os.getenv("PORT", os.getenv("SERVER_PORT", "5000")))
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
 # Large file handling (production-ready)
