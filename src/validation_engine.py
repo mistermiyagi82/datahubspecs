@@ -4,6 +4,7 @@ import json
 import hashlib
 import tempfile
 import os
+import threading
 from datetime import datetime
 from typing import Dict, Any, List, Optional
 import io
@@ -118,9 +119,14 @@ class ValidationEngine:
                 columns=list(df.columns),
             )
 
-            # Store in database
+            # Store in database asynchronously (non-blocking)
             if self.db:
-                self._store_result(file_hash, file_name, overall_status, report)
+                # Run database write in background thread so it doesn't block validation response
+                threading.Thread(
+                    target=self._store_result,
+                    args=(file_hash, file_name, overall_status, report),
+                    daemon=True
+                ).start()
 
             return report
         finally:
@@ -216,7 +222,7 @@ class ValidationEngine:
                 # Yield this phase's result
                 yield (phase_num, phase_result)
 
-            # Store in database after all phases complete
+            # Store in database asynchronously after all phases complete (non-blocking)
             if self.db:
                 report = self._create_report(
                     file_hash=file_hash,
@@ -227,7 +233,12 @@ class ValidationEngine:
                     column_count=len(df.columns),
                     columns=list(df.columns),
                 )
-                self._store_result(file_hash, file_name, overall_status, report)
+                # Run database write in background thread so it doesn't block streaming
+                threading.Thread(
+                    target=self._store_result,
+                    args=(file_hash, file_name, overall_status, report),
+                    daemon=True
+                ).start()
         finally:
             # Clean up temporary file
             if file_path and os.path.exists(file_path):
@@ -532,54 +543,77 @@ class ValidationEngine:
         file_name: str,
         status: str,
         report: Dict[str, Any],
-    ) -> ValidationResult:
-        """Store validation result in database. Updates if already exists."""
-        # Check if result already exists
-        existing = self.db.query(ValidationResult).filter(
-            ValidationResult.file_hash == file_hash
-        ).first()
+    ) -> Optional[ValidationResult]:
+        """
+        Store validation result in database. Updates if already exists.
 
-        if existing:
-            # Update existing result
-            existing.file_name = file_name
-            existing.status = status
-            existing.report_json = json.dumps(report)
-            self.db.commit()
-            self.db.refresh(existing)
-            return existing
-        else:
-            # Create new result
-            result = ValidationResult(
-                file_hash=file_hash,
-                file_name=file_name,
-                status=status,
-                report_json=json.dumps(report),
-            )
-            self.db.add(result)
-            self.db.commit()
-            self.db.refresh(result)
-            return result
-
-    def get_result(self, file_hash: str) -> Optional[Dict[str, Any]]:
-        """Retrieve a stored validation result."""
+        Optional and non-blocking - gracefully handles None db and errors.
+        """
+        # Database is optional - return early if not available
         if not self.db:
             return None
-            
-        result = self.db.query(ValidationResult).filter(
-            ValidationResult.file_hash == file_hash
-        ).first()
 
-        if not result:
+        try:
+            # Check if result already exists
+            existing = self.db.query(ValidationResult).filter(
+                ValidationResult.file_hash == file_hash
+            ).first()
+
+            if existing:
+                # Update existing result
+                existing.file_name = file_name
+                existing.status = status
+                existing.report_json = json.dumps(report)
+                self.db.commit()
+                self.db.refresh(existing)
+                return existing
+            else:
+                # Create new result
+                result = ValidationResult(
+                    file_hash=file_hash,
+                    file_name=file_name,
+                    status=status,
+                    report_json=json.dumps(report),
+                )
+                self.db.add(result)
+                self.db.commit()
+                self.db.refresh(result)
+                return result
+        except Exception as e:
+            # Database write failed, but validation is already complete
+            # Log error but don't block or raise - database is optional
+            print(f"Warning: Failed to store validation result in database: {e}")
             return None
 
-        return {
-            "id": result.id,
-            "file_hash": result.file_hash,
-            "file_name": result.file_name,
-            "status": result.status,
-            "report": json.loads(result.report_json),
-            "created_at": result.created_at.isoformat(),
-        }
+    def get_result(self, file_hash: str) -> Optional[Dict[str, Any]]:
+        """
+        Retrieve a stored validation result.
+
+        Returns None if database is unavailable or result not found.
+        """
+        if not self.db:
+            return None
+
+        try:
+            result = self.db.query(ValidationResult).filter(
+                ValidationResult.file_hash == file_hash
+            ).first()
+
+            if not result:
+                return None
+
+            return {
+                "id": result.id,
+                "file_hash": result.file_hash,
+                "file_name": result.file_name,
+                "status": result.status,
+                "report": json.loads(result.report_json),
+                "created_at": result.created_at.isoformat(),
+            }
+        except Exception as e:
+            # Database read failed - return None gracefully
+            print(f"Warning: Failed to retrieve validation result from database: {e}")
+            return None
 
 
 def get_engine(db=None):
