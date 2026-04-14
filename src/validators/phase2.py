@@ -87,15 +87,11 @@ def validate_consistent_column_count(df: pd.DataFrame, **kwargs) -> Dict[str, An
         }
 
     expected_cols = len(df.columns)
-    inconsistent_rows = []
 
-    # For CSV files, check row lengths
-    for idx, row in df.iterrows():
-        row_cols = row.notna().sum() + row.isna().sum()
-        if row_cols != expected_cols:
-            inconsistent_rows.append(idx + 2)  # +2 because header is row 1
-            if len(inconsistent_rows) >= 10:
-                break
+    # Vectorized check: Get column count for all rows at once
+    row_cols = df.apply(lambda row: row.notna().sum() + row.isna().sum(), axis=1)
+    inconsistent_mask = row_cols != expected_cols
+    inconsistent_rows = (df.index[inconsistent_mask] + 2).tolist()[:10]  # +2 because header is row 1
 
     if inconsistent_rows:
         return {
@@ -614,13 +610,10 @@ def validate_no_repeated_header_rows(df: pd.DataFrame, **kwargs) -> Dict[str, An
         }
 
     header_row = df.columns.tolist()
-    repeated_headers = []
 
-    for idx, row in df.iterrows():
-        if row.tolist() == header_row:
-            repeated_headers.append(idx + 2)  # +2 because header is row 1
-            if len(repeated_headers) >= 5:
-                break
+    # Vectorized check: Compare all rows with header in one operation
+    repeated_mask = df.apply(lambda row: row.tolist() == header_row, axis=1)
+    repeated_headers = (df.index[repeated_mask] + 2).tolist()[:5]  # +2 because header is row 1
 
     if repeated_headers:
         return {
