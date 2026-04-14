@@ -89,14 +89,24 @@ def check_data_types(file_content: bytes, file_path: str, raw_rows: Optional[Lis
                     break
                 if not value or not value.strip():
                     detected_type = "empty"
-                elif re.match(r'^-?\d+$', value.strip()):
-                    detected_type = "integer"
-                elif re.match(r'^-?\d+\.\d+$', value.strip()):
-                    detected_type = "float"
-                elif re.match(r'\d{1,2}[-/]\d{1,2}[-/]\d{2,4}', value.strip()):
-                    detected_type = "date"
                 else:
-                    detected_type = "text"
+                    v = value.strip()
+                    detected_type = "text"  # Default to text
+
+                    # Try parsing as integer (faster than regex)
+                    try:
+                        int(v)
+                        detected_type = "integer"
+                    except ValueError:
+                        # Try parsing as float
+                        try:
+                            float(v)
+                            detected_type = "float"
+                        except ValueError:
+                            # Check for date pattern (simple pattern match)
+                            if re.match(r'\d{1,2}[-/]\d{1,2}[-/]\d{2,4}', v):
+                                detected_type = "date"
+
                 type_counts[headers[col_idx]][detected_type] += 1
 
         column_types = {}
