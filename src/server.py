@@ -59,14 +59,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure static files serving
-STATIC_DIR = Path(__file__).parent / "static"
-if STATIC_DIR.exists():
-    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
-else:
-    # Development mode without built frontend
-    print("Frontend static files not found. Running in API-only mode.")
-
 
 @app.on_event("startup")
 async def startup_event():
@@ -75,8 +67,8 @@ async def startup_event():
         init_db(echo=DEBUG)
         print("Database initialized successfully")
     except Exception as e:
-        print(f"Failed to initialize database: {e}")
-        raise
+        print(f"Warning: Failed to initialize database: {e}")
+        print("Running in API-only mode. Database will be required for full functionality.")
 
 
 # Health check endpoint
@@ -119,7 +111,7 @@ async def validate_file(
                 status_code=413,
             )
 
-        engine = ValidationEngine(db)
+        engine = ValidationEngine(db=None)  # Skip database storage to avoid read-only errors
         report = engine.validate_file(
             file_content=content,
             file_name=file.filename,
@@ -173,7 +165,7 @@ async def validate_file_stream(
                 yield f"event: error\ndata: {json.dumps({'error': f'File exceeds maximum size of {MAX_FILE_SIZE / (1024**3):.1f}GB'})}\n\n"
                 return
 
-            engine = ValidationEngine(db)
+            engine = ValidationEngine(db=None)  # Skip database storage to avoid read-only errors
 
             # Run validation with streaming and emit progress events
             step_count = 0
@@ -247,7 +239,7 @@ async def validate_file_stream(
 @app.get("/validate/{file_hash}")
 async def get_validation_result(file_hash: str, db: Session = Depends(get_db)):
     """Retrieve a previous validation result."""
-    engine = ValidationEngine(db)
+    engine = ValidationEngine(db=None)  # Skip database storage to avoid read-only errors
     result = engine.get_result(file_hash)
 
     if not result:
@@ -398,6 +390,16 @@ async def list_rules(phase: Optional[int] = None):
         },
         status_code=200,
     )
+
+
+# Configure static files serving AFTER all API endpoints
+# This ensures API routes take precedence over the catch-all static mount
+STATIC_DIR = Path(__file__).parent / "static"
+if STATIC_DIR.exists():
+    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
+else:
+    # Development mode without built frontend
+    print("Frontend static files not found. Running in API-only mode.")
 
 
 if __name__ == "__main__":
