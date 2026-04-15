@@ -1,0 +1,20 @@
+Metadata-Version: 2.4
+Name: datapraat-backend
+Version: 0.1.0
+Summary: DataPraat Validation Engine
+Requires-Python: >=3.12
+Requires-Dist: fastapi
+Requires-Dist: uvicorn[standard]
+Requires-Dist: pydantic>=2.0
+Requires-Dist: pydantic-settings
+Requires-Dist: python-multipart
+Requires-Dist: pandas>=2.0
+Requires-Dist: openpyxl
+Requires-Dist: lxml
+Requires-Dist: chardet
+Requires-Dist: filetype
+Requires-Dist: anthropic
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: httpx; extra == "dev"
+Requires-Dist: pytest-asyncio; extra == "dev"

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<records>
+  <record>
+    <naam>Jan Jansen</naam>
+    <bedrag>1234.56</bedrag>
+    <datum>2024-01-15</datum>
+  </record>
+  <record>
+    <naam>Piet Pietersen</naam>
+    <bedrag>789.00</bedrag>
+    <datum>2024-02-20</datum>
+  </record>
+  <record>
+    <naam>Klaas de Groot</naam>
+    <bedrag>456.78</bedrag>
+    <datum>2024-03-10</datum>
+  </record>
+  <record>
+    <naam>Marie van Dijk</naam>
+    <bedrag>2345.67</bedrag>
+    <datum>2024-04-05</datum>
+  </record>
+  <record>
+    <naam>Anna Bakker</naam>
+    <bedrag>890.12</bedrag>
+    <datum>2024-05-25</datum>
+  </record>
+</records>

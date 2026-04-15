@@ -1,0 +1,7 @@
+[
+  {"naam": "Jan Jansen", "bedrag": "1234.56", "datum": "2024-01-15"},
+  {"naam": "Piet Pietersen", "bedrag": "789.00", "datum": "2024-02-20"},
+  {"naam": "Klaas de Groot", "bedrag": "456.78", "datum": "2024-03-10"},
+  {"naam": "Marie van Dijk", "bedrag": "2345.67", "datum": "2024-04-05"},
+  {"naam": "Anna Bakker", "bedrag": "890.12", "datum": "2024-05-25"}
+]
